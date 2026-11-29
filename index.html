@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="winter">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>thaw. — Let a little warmth in.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Smooth 60fps Cross-Fading Ambient Layers (Opacity Only) -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__layer ambient__layer--winter">
+      <span class="glow glow--w1"></span>
+      <span class="glow glow--w2"></span>
+    </div>
+    <!-- GPU-Accelerated 40% -> 100% Radial Warmth Flood Layer -->
+    <div class="warmth-aura" id="warmthAura"></div>
+    <div class="ambient__layer ambient__layer--sunset">
+      <span class="glow glow--s1"></span>
+      <span class="glow glow--s2"></span>
+    </div>
+  </div>
+
+  <!-- Full-Screen 0.6s Bright Flash Overlay for 6.0s Reveal -->
+  <div class="thaw-flash" id="thawFlash" aria-hidden="true"></div>
+
+  <!-- Fixed 100dvh App Frame -->
+  <div class="app-frame">
+    <!-- Shared Top Header -->
+    <header class="topbar">
+      <button type="button" class="brand" id="brandBtn" aria-label="Go to start">
+        <span class="brand__icon brand__icon--winter" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+            <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5"/>
+          </svg>
+        </span>
+        <span class="brand__icon brand__icon--sunset" aria-hidden="true">✦</span>
+        <span class="brand__word">thaw.</span>
+      </button>
+      <div class="topbar__status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>A little care goes a long way</span>
+      </div>
+    </header>
+
+    <!-- Main Centered Stage -->
+    <main class="stage">
+      <!-- ==================== SCREEN 1: MINIMALIST ENTRY (UNCHANGED) ==================== -->
+      <section class="screen is-active" id="screen-1" data-step="0">
+        <div class="entry-wrap">
+          <div class="frost-orb" aria-hidden="true">
+            <svg class="frost-orb__flake" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+              <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5"/>
+            </svg>
+            <span class="frost-orb__amber"></span>
+          </div>
+
+          <p class="eyebrow">SMALL WORDS. A SOFTER WORLD.</p>
+          <h1 class="hero-title">Let a little warmth in.</h1>
+          <p class="hero-sub">
+            For the things that are hard to say.<br />
+            And the people who matter.
+          </p>
+
+          <div class="glass-card entry-card">
+            <div class="entry-input-wrap">
+              <div class="typewriter-overlay" id="typewriterOverlay" aria-hidden="true">
+                <span class="sparkle-prefix">✧</span>
+                <span id="typewriterText"></span><span class="tw-caret"></span>
+              </div>
+              <textarea
+                id="situationInput"
+                class="entry-textarea"
+                rows="3"
+                maxlength="280"
+                aria-label="What do you want to say?"
+              ></textarea>
+            </div>
+            <div class="card-divider"></div>
+            <div class="entry-card__footer">
+              <span class="card-hint">A thought is all it takes.</span>
+              <button type="button" class="pill-btn pill-btn--dark" id="s1ContinueBtn">
+                Continue <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="quiet-note">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            A quiet space. Just between you two.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: NAMES STEP (UNCHANGED) ==================== -->
+      <section class="screen" id="screen-2" data-step="1">
+        <div class="flow-wrap">
+          <div class="step-meta">
+            <button type="button" class="back-link" id="s2BackBtn">‹ Back</button>
+            <span class="step-count">Step 2 of 6</span>
+          </div>
+
+          <div class="glass-card form-card">
+            <div class="icon-badge" aria-hidden="true">♡</div>
+            <h2 class="card-title">First, the two of you.</h2>
+            <p class="card-sub">A little personal makes all the difference.</p>
+
+            <div class="field-stack">
+              <label class="field">
+                <span class="field__label">Your Name <span class="req">*</span></span>
+                <input type="text" id="senderNameInput" class="soft-input" placeholder="e.g. Aryan" maxlength="28" autocomplete="given-name" />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Their Name <span class="req">*</span></span>
+                <input type="text" id="recipientNameInput" class="soft-input" placeholder="e.g. Maya" maxlength="28" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="card-actions-right">
+              <button type="button" class="pill-btn pill-btn--dark" id="s2ContinueBtn">
+                Continue <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: DYNAMIC Q&A (UNCHANGED) ==================== -->
+      <section class="screen" id="screen-3" data-step="2">
+        <div class="flow-wrap">
+          <div class="step-meta">
+            <button type="button" class="back-link" id="s3BackBtn">‹ Back</button>
+            <span class="step-count" id="s3StepLabel">Step 3 of 6</span>
+          </div>
+
+          <div class="glass-card qa-card">
+            <div class="qa-slide-body" id="qaSlideBody">
+              <div class="qa-header-row">
+                <span class="eyebrow eyebrow--left">A LITTLE CONTEXT</span>
+                <span class="qa-progress" id="qaCounter">1 of 6</span>
+              </div>
+
+              <h2 class="card-title" id="qaQuestionTitle">How close are you two right now?</h2>
+              <p class="card-sub">There's no right answer. Just where you are.</p>
+
+              <div class="qa-answer-area" id="qaAnswerArea"></div>
+            </div>
+
+            <div class="card-actions-right">
+              <button type="button" class="pill-btn pill-btn--dark" id="qaNextBtn">
+                Next <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: LINK GENERATING + ADVICE LOOP (UNCHANGED) ==================== -->
+      <section class="screen" id="screen-4" data-step="3">
+        <div class="flow-wrap flow-wrap--center">
+          <div class="step-meta">
+            <button type="button" class="back-link" id="s4BackBtn">‹ Back</button>
+            <span class="step-count">Step 4 of 6</span>
+          </div>
+
+          <div class="ready-rail" aria-hidden="true">
+            <span class="ready-rail__line"></span>
+            <span class="ready-rail__check">✓</span>
+            <span class="ready-rail__line"></span>
+          </div>
+
+          <h2 class="ready-title" id="readyTitle">A little warmth, ready for Maya.</h2>
+          <p class="ready-sub">Thoughtfully made. Never rushed.</p>
+
+          <div class="glass-card advice-card">
+            <p class="advice-card__kicker">♡ While you wait — saying it in person</p>
+            <div class="advice-slide" id="adviceSlide">
+              <h3 class="advice-slide__title" id="adviceTitle">Start with presence, not perfection.</h3>
+              <p class="advice-slide__body" id="adviceBody">
+                Sit beside them, rather than across from them. Sometimes "I'm here" says more than finding all the right words.
+              </p>
+            </div>
+            <div class="carousel-dots" id="adviceDots" role="tablist" aria-label="In-person advice tips">
+              <button type="button" class="carousel-dot is-active" data-idx="0" aria-label="Tip 1"></button>
+              <button type="button" class="carousel-dot" data-idx="1" aria-label="Tip 2"></button>
+              <button type="button" class="carousel-dot" data-idx="2" aria-label="Tip 3"></button>
+            </div>
+          </div>
+
+          <p class="wait-reassurance">
+            For the highest chance of connection, wait just a moment for your custom link.
+          </p>
+
+          <div class="link-status-slot">
+            <div class="crafting-pill" id="craftingPill">
+              <span class="breathing-dot" aria-hidden="true"></span>
+              <span id="craftingText">Crafting Maya's space...</span>
+            </div>
+
+            <div class="ready-actions is-hidden" id="readyActions">
+              <button type="button" class="link-ready-pill" id="copyLinkPill">
+                <span class="ready-dot" aria-hidden="true"></span>
+                <span>Link ready</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+              <button type="button" class="preview-link-btn" id="previewSpaceBtn">
+                Preview their space <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5 (UPGRADED): COLD FROST SANCTUARY ==================== -->
+      <section class="screen" id="screen-5" data-step="4">
+        <!-- Subtle Drifting Ambient Frost Particles (Pure CSS GPU Transform) -->
+        <div class="frost-particles" aria-hidden="true">
+          <span class="frost-flake f1"></span>
+          <span class="frost-flake f2"></span>
+          <span class="frost-flake f3"></span>
+          <span class="frost-flake f4"></span>
+          <span class="frost-flake f5"></span>
+          <span class="frost-flake f6"></span>
+          <span class="frost-flake f7"></span>
+          <span class="frost-flake f8"></span>
+        </div>
+
+        <div class="sanctuary-wrap">
+          <div class="sanctuary-badge" id="sanctuaryBadge">
+            <span class="sanctuary-badge__dot" aria-hidden="true"></span>
+            <span id="sanctuaryBadgeText">A QUIET MOMENT FROM ARYAN</span>
+          </div>
+
+          <h1 class="sanctuary-title" id="sanctuaryTitle">
+            Aryan took a quiet moment to make this just for you, Maya.
+          </h1>
+          <p class="sanctuary-sub">
+            Take a slow breath before opening.<br />
+            There's no hurry.
+          </p>
+
+          <div class="hold-zone" id="holdZone">
+            <div class="halo halo--outer" aria-hidden="true"></div>
+            <div class="halo halo--inner" aria-hidden="true"></div>
+
+            <button
+              type="button"
+              class="hold-ring-btn"
+              id="holdRingBtn"
+              aria-label="Press and hold for 6 seconds to open"
+            >
+              <svg class="hold-svg" viewBox="0 0 164 164" aria-hidden="true">
+                <defs>
+                  <linearGradient id="thawStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#93C5FD"/>
+                    <stop offset="50%" stop-color="#FDBA74"/>
+                    <stop offset="100%" stop-color="#F97316"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="82" cy="82" r="74" />
+                <circle class="ring-progress" id="ringProgress" cx="82" cy="82" r="74" />
+              </svg>
+              <span class="hold-core">
+                <span class="hold-heart" aria-hidden="true">♡</span>
+                <span class="hold-label" id="holdLabel">Press &amp; hold<br/>for 6s</span>
+              </span>
+            </button>
+          </div>
+
+          <p class="sanctuary-cue" id="sanctuaryCue">
+            A small pause. Something warm on the other side.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6A (UPGRADED): SUNSET KEEPSAKE REVEAL ==================== -->
+      <section class="screen" id="screen-6a" data-step="5">
+        <div class="reveal-layout">
+          <div class="reveal-scroll-region" id="revealScrollRegion">
+            <div class="reveal-top">
+              <div class="sunset-seal" aria-hidden="true">✦</div>
+              <h2 class="reveal-heading">A little warmth, just for you.</h2>
+            </div>
+
+            <article class="keepsake-card">
+              <div class="keepsake-card__top-bar" aria-hidden="true"></div>
+
+              <div class="keepsake-header">
+                <span class="keepsake-from" id="revealFrom">FROM ARYAN, WITH CARE</span>
+                <span class="keepsake-spark" aria-hidden="true">✦</span>
+              </div>
+
+              <div class="keepsake-body" id="revealBody"></div>
+
+              <div class="keepsake-signature">
+                <span class="signature-label">Always in your corner,</span>
+                <span class="signature-name" id="revealSignoffName">Aryan</span>
+              </div>
+
+              <div class="keepsake-divider"></div>
+
+              <div class="affirmation-row">
+                <button type="button" class="affirmation-pill" data-react="Held gently in mind 🤍">You're not alone</button>
+                <button type="button" class="affirmation-pill" data-react="No rush at all 🌿">Take your time</button>
+                <button type="button" class="keepsake-save-btn" id="saveKeepsakeBtn">
+                  Save Keepsake <span aria-hidden="true">↓</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Pinned Bottom Frosted-Peach AI Chat Bar -->
+          <form class="composer-bar composer-bar--sunset" id="revealChatForm">
+            <input
+              type="text"
+              id="revealChatInput"
+              class="composer-bar__input"
+              placeholder="Whatever's on your mind..."
+              autocomplete="off"
+            />
+            <button type="submit" class="composer-bar__send" aria-label="Send message">→</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6B (UPGRADED): FLAGSHIP WARM AI COMPANION ==================== -->
+      <section class="screen" id="screen-6b" data-step="5">
+        <div class="chat-layout">
+          <!-- Floating Translucent Header -->
+          <div class="companion-header">
+            <button type="button" class="back-pill" id="backToMessageBtn">‹ Back to note</button>
+
+            <div class="companion-identity">
+              <span class="companion-orb" aria-hidden="true"></span>
+              <div class="companion-titles">
+                <span class="companion-name">Thaw Companion</span>
+                <span class="companion-sub">Situation-aware support</span>
+              </div>
+            </div>
+
+            <span class="header-spacer" aria-hidden="true"></span>
+          </div>
+
+          <!-- Discreet Crisis Helpline Banner (Hidden unless severe distress keywords typed) -->
+          <aside class="crisis-banner is-hidden" id="crisisBanner" role="alert">
+            <div class="crisis-banner__text">
+              <strong>You don't have to carry this alone.</strong>
+              Free 24/7 confidential support: <strong>Tele-MANAS (India): 14416</strong> · <strong>988 (US/CA)</strong> ·
+              <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">findahelpline.com</a>
+            </div>
+            <button type="button" class="crisis-banner__close" id="closeCrisisBtn" aria-label="Dismiss">✕</button>
+          </aside>
+
+          <!-- Liquid-Glass Message Stream -->
+          <div class="chat-thread" id="chatThread" aria-live="polite"></div>
+
+          <!-- Smart One-Tap Situation-Tailored Prompt Chips -->
+          <div class="chat-chips" id="chatChips"></div>
+
+          <!-- Sleek Glass Input Dock -->
+          <form class="composer-bar composer-bar--sunset" id="chatPageForm">
+            <input
+              type="text"
+              id="chatPageInput"
+              class="composer-bar__input"
+              placeholder="Share how you're feeling or ask for reply ideas..."
+              autocomplete="off"
+            />
+            <button type="submit" class="composer-bar__send" aria-label="Send message">→</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Footer -->
+    <footer class="footer">
+      <span class="footer__left">A small gesture. A meaningful connection.</span>
+      <div class="step-dots" id="footerDots" aria-hidden="true">
+        <span class="step-dot is-active"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+      </div>
+      <span class="footer__right">♡ Made for being human.</span>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
