@@ -1,42 +1,52 @@
-# Thaw ❄️➡️🌅
+# thaw. ❄️➡️🌅
 
-**Turn difficult conversations into meaningful, shared moments.**
+**Turn heavy, hard-to-say moments into calm, shared human experiences.**
 
-Built for the **CSC Winter Sparkathon 2026**, **Thaw** helps people navigate emotionally heavy moments—comforting a grieving friend, offering a sincere apology, or working up the courage to confess feelings—through AI-assisted coaching and an interactive, sensory care link.
+🔗 **Live App:** [https://thaw-amber.vercel.app/](https://thaw-amber.vercel.app/)  
+🏆 **Built for:** CSC Winter Sparkathon 2026
 
 ---
 
-## ✨ How It Works
+## ✨ What Is `thaw.`?
 
-### 1. For the Sender: Instant Courage & Coaching
-- **Messy Input → Clear Words:** Type any real-life situation (e.g., *"My friend's pet passed away"*, *"I broke a promise and need to apologize"*, or *"I want to ask out my crush"*).
-- **3 Tailored Approaches:** Powered by Gemini Flash-Lite via a lightweight Cloudflare Worker proxy, Thaw generates three natural ways to express yourself (*Warm & Gentle*, *Short & Honest*, and *Light & Uplifting*) so you can send the message yourself with confidence.
-- **1-Click Interactive Care Link:** Package your intention into a custom shareable URL (encoded cleanly in the URL hash—zero database friction) to send a guided emotional experience instead of a plain text wall.
+Some of the most important things we ever need to say—comforting a friend who lost a pet, offering a sincere apology, expressing gratitude, or telling a crush how we feel—get stuck in drafts because a plain text message feels too abrupt, awkward, or overwhelming.
 
-### 2. For the Recipient: Cold Frost → Warm Sunset Reveal
-When the recipient opens their custom link, Thaw guides them through a three-stage psychological transition:
-1. **Winter Frost Sanctuary:** Opens in a calm, ice-white and cool-blue frosted liquid-glass interface that gently prepares them before revealing the message.
-2. **The 6-Second Grounding Hold:** Instead of a standard "Open" button, the recipient presses and holds a frosted progress ring for **6 seconds**—a breathing-paced pause designed to lower stress and encourage genuine presence—accompanied by soft Web Audio API glass chimes.
-3. **Warm Sunset Reveal:** At `6.0s`, the entire UI smoothly thaws from cold winter blue into a warm sunset cream and amber-orange theme, revealing the heartfelt message, care cards, and a **Situation-Aware AI Companion** pre-loaded with context so they can process their feelings or draft a reply without explaining the backstory from scratch.
+**`thaw.`** transforms a single message into a **two-sided, psychology-informed sensory journey**:
+
+1. **For the Sender (Calm, Unhurried Creation):**
+   - **Minimalist Entry:** A distraction-free winter frost space with rotating gentle prompts (*"Comfort a friend..."*, *"Ask your crush out..."*, *"Say a warm sorry..."*).
+   - **1-at-a-Time Adaptive Questions:** Instead of an overwhelming form, `thaw.` asks 5 short, situation-aware questions (4 quick taps + 1 optional personal detail) with smooth 60fps slide transitions.
+   - **In-Person Grounding Loop:** While the custom space is crafted, a 3-card carousel offers practical, compassionate advice on how to show up face-to-face—paired with a pre-written native share sheet (`Web Share API`) and instant link copy.
+
+2. **For the Recipient (Cold Frost → 6s Mindful Hold → Warm Sunset Deck):**
+   - **Winter Frost Sanctuary:** Opens in a quiet ice-white and cool-blue liquid-glass screen (`backdrop-filter: blur(20px)`) letting them slow down before reading.
+   - **6-Second Grounding Hold + Organic Hearth Flame:** Pressing and holding the `5.5s` breathing ring fills a circular progress stroke while an organic, 3-blob blurred **hearth-flame warmth field** (`72vmin`, GPU `requestAnimationFrame` interpolated) slowly rises around their finger and a `< 440Hz` low-pass filtered **Web Audio singing bowl** hums softly.
+   - **Golden Bloom & 4-Card Keepsake Deck:** At `6.0s`, the flame surges into a soft golden veil, a `G4–B4–D5` major triad bell chord chimes, and the entire UI melts into a **Warm Sunset** palette (`#FFF8F1` cream & `#F97316` amber-orange)—revealing **4 distinct, situation-tailored liquid-glass cards** (e.g., guilt-releasing grief support for pet loss, or a zero-pressure invitation for a crush) plus a **1-click `1080×1350` PNG Keepsake download**.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Frontend:** Vanilla `HTML5`, `CSS3` (Liquid Glassmorphism + CSS custom property theme engine), and `JavaScript` (ES6+)
-- **Audio & Animations:** HTML5 `<svg>` progress ring + native **Web Audio API** synthesized chimes (zero external audio dependencies)
-- **Backend Proxy:** **Cloudflare Workers** (protects API keys via environment variables and enforces strict token budgets)
-- **AI Model:** **Google Gemini Flash-Lite** (structured JSON output mode with automatic client-side fallback templates for 100% uptime)
-- **Hosting & CI/CD:** GitHub → **Vercel** automatic deployments
+- **Frontend:** Pure Vanilla `HTML5`, `CSS3`, and `JavaScript` (ES6+) — zero frameworks, zero build bloat, engineered for instant mobile & desktop loading.
+- **Motion & Design System:**
+  - Dual CSS custom-property theme engine (`[data-theme="winter"]` ↔ `[data-theme="sunset"]`) with soft high-contrast ink (`#1E293B` / `#292524`).
+  - GPU-composited (`transform` & `opacity` only) multi-blob flame field, `5.5s` physiological breathing pulse, and smart density auto-scaling (`data-fit="1" | "2"`) with readable font floors (`18px` headings / `13.5px` body) and `scrollTop = 0` resets.
+- **Procedural Audio & Keepsake Export:**
+  - Native **Web Audio API** synthesizer (real-time low-pass filtered singing bowl + harmonic glass-bell triad—zero external `.mp3` assets).
+  - Native **HTML5 `<canvas>`** renderer that dynamically measures, wraps, and exports a high-resolution `1080×1350` Sunset Keepsake card as a downloadable PNG.
+- **Zero-Database State & Creator Detection:**
+  - Custom capsule data is compressed into UTF-8 safe Base64 URL hashes (`#thaw=...`), allowing instant, private link sharing with zero database latency or sign-up friction.
+  - Lightweight `localStorage` fingerprinting (`thaw_created_v1`) detects if the viewer is the link's creator—showing discreet preview/share controls to the sender while keeping the recipient's view completely pure.
+- **Serverless AI Backend:**
+  - **Cloudflare Workers** edge proxy securing API credentials via encrypted environment secrets, paired with **Google Gemini Flash-Lite** structured JSON generation and deterministic client-side psychological fallbacks for 100% uptime.
 
 ---
 
-## 🚀 Project Structure
+## 📁 Project Structure
 
 ```text
 Thaw/
-├── index.html      # Single-page app shell (Sender Studio + Recipient Sanctuary)
-├── style.css       # Dual-theme design system ([data-theme="winter"] & [data-theme="sunset"])
-├── app.js          # URL hash state encoder, 6s hold controller, Web Audio synth, API client
-├── worker.js       # Cloudflare Worker serverless proxy for Gemini API
-└── AGENTS.md       # Spec-driven development rules used during build
+├── index.html   # 6-screen semantic app shell + SVG progress ring + ambient layers
+├── style.css    # Dual-theme liquid glassmorphism, 3-blob flame keyframes & auto-fit rules
+├── app.js       # State machine, #thaw= Base64 codec, rAF hold engine, Web Audio & Canvas PNG
+└── README.md    # Project overview, architecture & transparency disclosure
