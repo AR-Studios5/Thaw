@@ -1,95 +1,72 @@
 /* =====================================================================
-   THAW — Phase 1 Flagship Interactive Prototype
-   Screens 1-4 Intact | Screens 5, 6A, 6B Upgraded:
-   - 40% -> 100% GPU Warmth Aura + 0.6s Bright Flash Reveal
-   - Synced Web Audio Warm Harmonic Hum + Resonant Flash Glass Bell
-   - Editorial Sunset Keepsake Card + HTML5 Canvas PNG Export
-   - Flagship Apple-Grade Warm AI Companion with Starter Chips & Typing Dots
+   THAW — Phase 2 Live AI Build (Cloudflare Worker + Automatic Fallbacks)
+   - Ultra-simple 1-tap MCQ questions + 1 optional 2-word detail
+   - Background pre-fetching for instant transitions
+   - Organic 3-Blob Hearth Flame + Singing-Bowl Web Audio
+   - Zero-DB #thaw= Base64 URL Hash + Sunset Keepsake PNG Export
    ===================================================================== */
 
-const WORKER_URL = ""; // Phase 2: Paste deployed Cloudflare Worker URL here
+const WORKER_URL = "https://thaw-api.wagervisualsff.workers.dev/"; // <-- Paste your https://...workers.dev URL here
 const HOLD_MS = 6000;
-const RING_CIRC = 2 * Math.PI * 74; // ~464.96
+const RING_CIRC = 2 * Math.PI * 76; // ~477.52
 
-/* ---------- Rotating Typewriter Placeholders (Screen 1) ---------- */
+/* ---------- Calm Rotating Placeholders (Screen 1) ---------- */
 const PLACEHOLDERS = [
-  "Comfort your friend...",
+  "Comfort a friend...",
   "Ask your crush out...",
-  "Apologize warmly...",
+  "Say a warm sorry...",
   "Thank someone who helped..."
 ];
 
-/* ---------- Situation-Aware Question, Advice & Starter Chips Engine ---------- */
+/* ---------- Ultra-Simple Local Fallback Scenarios (4 Quick Taps + 1 Tiny Optional Detail) ---------- */
 const SCENARIOS = {
   loss: {
     questions: [
       {
         type: "mcq",
-        q: "How close are you two right now?",
-        options: [
-          "We're as close as ever",
-          "Close, but things feel a little different",
-          "We've drifted apart a little",
-          "It's complicated right now"
-        ]
+        q: "How close are you two?",
+        options: ["Very close", "Good friends", "Drifted a bit", "Family"]
       },
       {
         type: "mcq",
-        q: "How do they usually handle heavy moments?",
-        options: [
-          "They like quiet company without many words",
-          "They open up when asked gently",
-          "They distract themselves and stay busy",
-          "They pull back until they feel steady"
-        ]
+        q: "What helps them most?",
+        options: ["Quiet company", "A gentle check-in", "Space to breathe", "A warm distraction"]
+      },
+      {
+        type: "mcq",
+        q: "Pick the vibe of your note.",
+        options: ["Soft & gentle", "Short & honest", "Warm & comforting"]
+      },
+      {
+        type: "mcq",
+        q: "Can you offer a small help?",
+        options: ["Drop off food / chai", "Sit quietly together", "Just send love today"]
       },
       {
         type: "text",
-        q: "What is one small memory or detail you love about who they lost?",
-        placeholder: "e.g. How happily their dog ran to the door every evening..."
-      },
-      {
-        type: "mcq",
-        q: "What tone feels most comforting for them today?",
-        options: [
-          "Soft, warm, and unhurried",
-          "Short, honest, and grounded",
-          "Gentle with a tiny ray of warmth"
-        ]
-      },
-      {
-        type: "mcq",
-        q: "What kind of support can you genuinely offer this week?",
-        options: [
-          "Sitting quietly with them or bringing food",
-          "Just checking in with zero pressure to reply",
-          "A slow walk or call whenever they're ready"
-        ]
-      },
-      {
-        type: "text",
-        q: "If you could leave them with one sentence they'd remember tonight, what is it?",
-        placeholder: "e.g. You gave them the softest, happiest life..."
+        optional: true,
+        q: "Name of who they lost? (optional)",
+        placeholder: "e.g. Bruno, or leave blank"
       }
     ],
     tips: [
       {
         title: "Start with presence, not perfection.",
-        body: "Sit beside them, rather than across from them. Sometimes \"I'm here\" says more than finding all the right words."
+        body: "Sit beside them rather than across from them. A gentle \"I'm here\" carries more warmth than polished words."
       },
       {
-        title: "Leave a little room for silence.",
-        body: "You don't need to fill every pause or solve what they're feeling. Let them share at their own pace."
+        title: "Leave room for quiet.",
+        body: "You don't need to fill every silence or fix what hurts. Steady company helps their mind settle."
       },
       {
-        title: "Offer something small and specific.",
-        body: "Instead of \"let me know if you need anything,\" try \"I can drop off chai on your doorstep at 6.\""
+        title: "Offer one small, specific help.",
+        body: "Instead of \"let me know if you need anything,\" try \"I can drop off chai at 6.\""
       }
     ],
     starterChips: [
-      "Help me write a short reply",
-      "Tell them I need a little time",
-      "I just need to vent"
+      "Help me write a reply",
+      "Tell them I need space",
+      "Let me vent for a moment"
     ]
   },
 
@@ -97,71 +74,49 @@ const SCENARIOS = {
     questions: [
       {
         type: "mcq",
-        q: "How close are you two right now?",
-        options: [
-          "We're as close as ever",
-          "Close, but things feel tense right now",
-          "We've drifted apart a little",
-          "It's complicated right now"
-        ]
+        q: "How close are you two?",
+        options: ["Very close", "Good friends", "A bit tense lately", "Family"]
       },
       {
         type: "mcq",
-        q: "What part hurts most to own up to?",
-        options: [
-          "I broke a promise they counted on",
-          "I spoke carelessly and hurt them",
-          "I wasn't there when they needed me",
-          "I avoided the conversation for too long"
-        ]
+        q: "What happened?",
+        options: ["Broke a promise", "Said something hurtful", "Forgot / wasn't there", "Went quiet too long"]
+      },
+      {
+        type: "mcq",
+        q: "How should this feel?",
+        options: ["Warm & gentle", "Direct, no excuses", "Calm & unhurried"]
+      },
+      {
+        type: "mcq",
+        q: "What next step feels right?",
+        options: ["Give them space first", "Talk when they're ready", "Make it up to them"]
       },
       {
         type: "text",
-        q: "What do you want them to know you understand about how it felt for them?",
-        placeholder: "e.g. I know it felt like I didn't prioritize your trust..."
-      },
-      {
-        type: "mcq",
-        q: "What matters most to you in sending this?",
-        options: [
-          "Taking full responsibility with no excuses",
-          "Giving them space without rushing forgiveness",
-          "Rebuilding trust through consistent actions"
-        ]
-      },
-      {
-        type: "mcq",
-        q: "How should the message end?",
-        options: [
-          "Letting them set the pace for talking",
-          "Inviting a calm conversation when they're ready",
-          "Simply leaving warmth at their door"
-        ]
-      },
-      {
-        type: "text",
-        q: "What is one concrete thing you want to do differently moving forward?",
-        placeholder: "e.g. Communicate early instead of going quiet..."
+        optional: true,
+        q: "One word for what you'll do better? (optional)",
+        placeholder: "e.g. Listen, show up, or leave blank"
       }
     ],
     tips: [
       {
         title: "Own the impact, skip the \"but.\"",
-        body: "A clean apology names what happened without defending your intention in the same breath."
+        body: "Name what happened clearly without defending your intent in the same breath. Simplicity builds trust faster."
       },
       {
-        title: "Leave a little room for silence.",
-        body: "They might need a minute—or a day—to let their guard down. Patience proves your apology is real."
+        title: "Leave room for quiet.",
+        body: "They may need an hour or a day to exhale. Patience shows your apology is real."
       },
       {
-        title: "Let action finish the sentence.",
-        body: "Keep your next small commitment effortlessly. Trust usually returns through quiet consistency."
+        title: "Let consistency finish the sentence.",
+        body: "Keep your next small commitment calmly and quietly. Trust repairs through steady follow-through."
       }
     ],
     starterChips: [
-      "Help me set a kind boundary",
-      "How should I respond?",
-      "I still feel hurt & need to vent"
+      "Help me set a boundary",
+      "How do I respond calmly?",
+      "Let me vent for a moment"
     ]
   },
 
@@ -169,70 +124,49 @@ const SCENARIOS = {
     questions: [
       {
         type: "mcq",
-        q: "Where do things stand between you two right now?",
-        options: [
-          "Close friends who talk almost daily",
-          "Warm energy, lots of shared laughs",
-          "We chat occasionally and I want to get closer",
-          "New connection, exciting spark"
-        ]
+        q: "How well do you know them?",
+        options: ["Close friends", "Talk often", "Friendly acquaintance", "New spark"]
+      },
+      {
+        type: "mcq",
+        q: "Pick your vibe.",
+        options: ["Warm & sincere", "Short & brave", "Light & playful"]
+      },
+      {
+        type: "mcq",
+        q: "Ideal first hangout?",
+        options: ["Coffee & a walk", "Cozy dinner", "Dessert or sunset", "Keep it open"]
+      },
+      {
+        type: "mcq",
+        q: "How should it end?",
+        options: ["Zero pressure either way", "Ask for this weekend", "Keep it sweet & simple"]
       },
       {
         type: "text",
-        q: "What is one small thing about them that makes you smile?",
-        placeholder: "e.g. How genuinely excited they get talking about music..."
-      },
-      {
-        type: "mcq",
-        q: "What vibe feels most like you?",
-        options: [
-          "Warm, sincere, and unhurried",
-          "Direct, brave, and zero-pressure",
-          "Lighthearted with a gentle smile"
-        ]
-      },
-      {
-        type: "mcq",
-        q: "What kind of first hangout sounds best?",
-        options: [
-          "Coffee or dessert and an easy walk",
-          "Dinner somewhere cozy",
-          "Something playful—bookstore, arcade, or sunset"
-        ]
-      },
-      {
-        type: "mcq",
-        q: "If they feel unsure, what do you want them to feel?",
-        options: [
-          "Completely safe to be honest either way",
-          "Appreciated without any awkwardness",
-          "Glad that I was brave enough to tell them"
-        ]
-      },
-      {
-        type: "text",
-        q: "Finish this thought for them: \"Whenever we're together, I notice...\"",
-        placeholder: "e.g. Time moves way too fast and everything feels lighter..."
+        optional: true,
+        q: "One thing you like about them? (optional)",
+        placeholder: "e.g. Their laugh, or leave blank"
       }
     ],
     tips: [
       {
         title: "Be warm, not rehearsed.",
-        body: "A slightly nervous, genuine smile is far more disarming than a polished script."
+        body: "A slightly nervous, real smile feels far safer than a perfect script."
       },
       {
-        title: "Keep the invitation easy to answer.",
-        body: "Suggesting a simple time and place removes guesswork while leaving them room to say yes comfortably."
+        title: "Keep the invitation easy.",
+        body: "Suggesting a simple plan removes guesswork while leaving them room to answer comfortably."
       },
       {
-        title: "Respect the pause.",
-        body: "Surprise can look like quietness for a few seconds. Breathe, smile, and let it land."
+        title: "Breathe through the pause.",
+        body: "Surprise often looks like a few quiet seconds. Take one slow breath and let your words land."
       }
     ],
     starterChips: [
-      "Help me write a warm yes",
-      "How do I let them down gently?",
-      "Help me sort out how I feel"
+      "Help me write a reply",
+      "How do I respond calmly?",
+      "Help me let them down gently"
     ]
   },
 
@@ -240,62 +174,49 @@ const SCENARIOS = {
     questions: [
       {
         type: "mcq",
-        q: "How close are you two right now?",
-        options: [
-          "We're as close as ever",
-          "Someone I deeply respect and look up to",
-          "We haven't caught up in a while",
-          "Quietly important in my daily life"
-        ]
-      },
-      {
-        type: "text",
-        q: "What exact moment or gesture of theirs stayed with you?",
-        placeholder: "e.g. Staying up late to walk me through everything..."
+        q: "Who are they to you?",
+        options: ["Close friend", "Family", "Mentor / teacher", "Someone kind"]
       },
       {
         type: "mcq",
-        q: "How did their help shift things for you?",
-        options: [
-          "It made me feel less alone",
-          "It gave me confidence when I doubted myself",
-          "It quietly saved my week",
-          "It reminded me what kindness looks like"
-        ]
+        q: "How did they help?",
+        options: ["Listened when I needed it", "Helped me solve something", "Showed up unexpectedly", "Always supports me"]
       },
       {
         type: "mcq",
-        q: "How do they usually react to compliments?",
-        options: [
-          "They brush it off, so gentle sincerity works best",
-          "They light up when details are specific",
-          "They treasure quiet notes they can re-read"
-        ]
+        q: "Pick the tone.",
+        options: ["Warm & heartfelt", "Short & genuine", "Light & uplifting"]
+      },
+      {
+        type: "mcq",
+        q: "Want to add a gesture?",
+        options: ["Coffee / treat on me", "Catch up soon", "Just a warm thank-you"]
       },
       {
         type: "text",
-        q: "One quality about them you wish they saw in themselves?",
-        placeholder: "e.g. How calm and steady you make every room feel..."
+        optional: true,
+        q: "One word that describes them? (optional)",
+        placeholder: "e.g. Steady, kind, or leave blank"
       }
     ],
     tips: [
       {
-        title: "Name the specific moment.",
-        body: "People forget generic \"thanks,\" but they carry a specific memory of how they helped for years."
+        title: "Name the exact moment.",
+        body: "People forget generic thanks, yet carry a specific memory of how they helped for years."
       },
       {
-        title: "Don't rush past their reaction.",
-        body: "If they say \"it was nothing,\" gently smile and say \"it meant a lot to me.\""
+        title: "Don't rush past their modesty.",
+        body: "If they say \"it was nothing,\" smile softly and answer \"it truly stayed with me.\""
       },
       {
-        title: "Offer something small and specific.",
-        body: "Pair your words with a tiny gesture—their favorite snack or a coffee next time you meet."
+        title: "Pair words with a small gesture.",
+        body: "Their favorite warm drink or a quick check-in next week turns gratitude into a shared memory."
       }
     ],
     starterChips: [
-      "Help me write a warm reply",
-      "How should I respond?",
-      "Suggest a thoughtful follow-up"
+      "Help me write a reply",
+      "How do I respond calmly?",
+      "Suggest a warm follow-up"
     ]
   },
 
@@ -303,71 +224,49 @@ const SCENARIOS = {
     questions: [
       {
         type: "mcq",
-        q: "How close are you two right now?",
-        options: [
-          "We're as close as ever",
-          "Close, but things feel a little different",
-          "We've drifted apart a little",
-          "It's complicated right now"
-        ]
+        q: "How close are you two?",
+        options: ["Very close", "Good friends", "Drifted a little", "It's complicated"]
       },
       {
         type: "mcq",
-        q: "What feels hardest about starting this conversation?",
-        options: [
-          "Finding words that don't sound clumsy",
-          "Not wanting to overwhelm them",
-          "Being vulnerable first",
-          "Making sure they feel genuinely cared for"
-        ]
+        q: "What's your main goal?",
+        options: ["Comfort them", "Be honest gently", "Reconnect warmly", "Share appreciation"]
+      },
+      {
+        type: "mcq",
+        q: "Pick the tone.",
+        options: ["Soft & gentle", "Short & honest", "Light & warm"]
+      },
+      {
+        type: "mcq",
+        q: "What pace feels right?",
+        options: ["No rush to reply", "Talk when free", "Just leaving warmth"]
       },
       {
         type: "text",
-        q: "What is one thing you truly appreciate about them?",
-        placeholder: "e.g. How deeply they care about the people around them..."
-      },
-      {
-        type: "mcq",
-        q: "What warmth do you want them to feel after reading?",
-        options: [
-          "Seen, safe, and unhurried",
-          "Supported with zero pressure to reply",
-          "Closer and hopeful about us"
-        ]
-      },
-      {
-        type: "mcq",
-        q: "What pace feels right after they open this?",
-        options: [
-          "No need to reply until they feel ready",
-          "A quiet talk when we're both free",
-          "Just knowing I'm in their corner today"
-        ]
-      },
-      {
-        type: "text",
-        q: "If you could add one honest personal line at the end, what would it be?",
-        placeholder: "e.g. No matter how busy life gets, I'm always rooting for you..."
+        optional: true,
+        q: "One tiny detail to include? (optional)",
+        placeholder: "e.g. A shared joke, or leave blank"
       }
     ],
     tips: [
       {
         title: "Start with presence, not perfection.",
-        body: "Sit beside them, rather than across from them. Sometimes \"I'm here\" says more than finding all the right words."
+        body: "Sit beside them rather than across from them. A gentle \"I'm here\" carries more warmth than polished words."
       },
       {
-        title: "Leave a little room for silence.",
-        body: "You don't need to fill every pause or solve what they're feeling. Let them share at their own pace."
+        title: "Leave room for quiet.",
+        body: "You don't need to fill every pause or solve everything today. Let the conversation breathe."
       },
       {
-        title: "Offer something small and specific.",
-        body: "A simple concrete gesture—a walk, a warm drink, or a quiet check-in tomorrow—grounds your words in care."
+        title: "Offer one small, specific step.",
+        body: "A quiet walk, a warm drink, or checking in tomorrow grounds your words in steady care."
       }
     ],
     starterChips: [
       "Help me write a reply",
-      "How should I respond?",
-      "I just need to vent"
+      "How do I respond calmly?",
+      "Let me vent for a moment"
     ]
   }
 };
@@ -386,18 +285,18 @@ const state = {
   tipIndex: 0,
   tipTimer: null,
   linkReadyTimer: null,
+  questionsPromise: null,
   capsule: null,
   shareUrl: "",
 
-  // Hold ring state
   isHolding: false,
   holdStart: 0,
   rafId: null,
   lastCuePhase: -1,
   thawed: false,
 
-  // Chat state
-  chatInitialized: false
+  chatInitialized: false,
+  chatHistory: []
 };
 
 /* ---------- DOM Elements ---------- */
@@ -407,22 +306,19 @@ const els = {
   brandBtn: $("brandBtn"),
   footerDots: document.querySelectorAll("#footerDots .step-dot"),
   toast: $("toast"),
-  warmthAura: $("warmthAura"),
-  thawFlash: $("thawFlash"),
+  flameField: $("flameField"),
+  thawVeil: $("thawVeil"),
 
-  // Screen 1
   situationInput: $("situationInput"),
   typewriterOverlay: $("typewriterOverlay"),
   typewriterText: $("typewriterText"),
   s1ContinueBtn: $("s1ContinueBtn"),
 
-  // Screen 2
   s2BackBtn: $("s2BackBtn"),
   senderNameInput: $("senderNameInput"),
   recipientNameInput: $("recipientNameInput"),
   s2ContinueBtn: $("s2ContinueBtn"),
 
-  // Screen 3
   s3BackBtn: $("s3BackBtn"),
   qaSlideBody: $("qaSlideBody"),
   qaCounter: $("qaCounter"),
@@ -430,7 +326,6 @@ const els = {
   qaAnswerArea: $("qaAnswerArea"),
   qaNextBtn: $("qaNextBtn"),
 
-  // Screen 4
   s4BackBtn: $("s4BackBtn"),
   readyTitle: $("readyTitle"),
   adviceSlide: $("adviceSlide"),
@@ -443,8 +338,6 @@ const els = {
   copyLinkPill: $("copyLinkPill"),
   previewSpaceBtn: $("previewSpaceBtn"),
 
-  // Screen 5
-  sanctuaryBadgeText: $("sanctuaryBadgeText"),
   sanctuaryTitle: $("sanctuaryTitle"),
   holdZone: $("holdZone"),
   holdRingBtn: $("holdRingBtn"),
@@ -452,7 +345,6 @@ const els = {
   holdLabel: $("holdLabel"),
   sanctuaryCue: $("sanctuaryCue"),
 
-  // Screen 6A
   revealScrollRegion: $("revealScrollRegion"),
   revealFrom: $("revealFrom"),
   revealBody: $("revealBody"),
@@ -462,7 +354,6 @@ const els = {
   revealChatForm: $("revealChatForm"),
   revealChatInput: $("revealChatInput"),
 
-  // Screen 6B
   backToMessageBtn: $("backToMessageBtn"),
   crisisBanner: $("crisisBanner"),
   closeCrisisBtn: $("closeCrisisBtn"),
@@ -472,10 +363,41 @@ const els = {
   chatPageInput: $("chatPageInput")
 };
 
-/* ---------- Web Audio Engine: Rising Warm Hum + Bright Flash Glass Bell ---------- */
-const GlassAudio = {
+/* =====================================================================
+   CLOUDFLARE WORKER API BRIDGE (With Timeout + Silent Local Fallback)
+   ===================================================================== */
+function isWorkerConfigured() {
+  return WORKER_URL && WORKER_URL.startsWith("http") && !WORKER_URL.includes("PASTE_YOUR");
+}
+
+async function callWorker(payload, timeoutMs = 6500) {
+  if (!isWorkerConfigured()) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+/* =====================================================================
+   RELAXING WEB AUDIO SOUNDSCAPE (< 440Hz Singing Bowl + Major Triad Bell)
+   ===================================================================== */
+const Soundscape = {
   ctx: null,
-  humNodes: null,
+  bowlNodes: null,
 
   unlock() {
     if (!this.ctx) {
@@ -487,41 +409,41 @@ const GlassAudio = {
     }
   },
 
-  startWarmHum() {
+  startSingingBowl() {
     this.unlock();
     if (!this.ctx) return;
-    this.stopWarmHum(0.05);
+    this.stopSingingBowl(0.06);
 
     const now = this.ctx.currentTime;
     const masterGain = this.ctx.createGain();
     const filter = this.ctx.createBiquadFilter();
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(300, now);
-    filter.frequency.exponentialRampToValueAtTime(1450, now + 6.0);
+    filter.frequency.setValueAtTime(240, now);
+    filter.frequency.exponentialRampToValueAtTime(640, now + 6.0);
+    filter.Q.value = 1.2;
 
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.linearRampToValueAtTime(0.058, now + 5.8);
+    masterGain.gain.linearRampToValueAtTime(0.062, now + 5.6);
 
-    // Warm root + fifth + gentle octave shimmer
     const osc1 = this.ctx.createOscillator();
     osc1.type = "sine";
-    osc1.frequency.setValueAtTime(174.61, now); // F3
-    osc1.frequency.exponentialRampToValueAtTime(261.63, now + 6.0); // C4
+    osc1.frequency.setValueAtTime(146.83, now);
+    osc1.frequency.exponentialRampToValueAtTime(196.0, now + 6.0);
 
     const osc2 = this.ctx.createOscillator();
     osc2.type = "sine";
-    osc2.frequency.setValueAtTime(261.63, now); // C4
-    osc2.frequency.exponentialRampToValueAtTime(392.0, now + 6.0); // G4
+    osc2.frequency.setValueAtTime(220.0, now);
+    osc2.frequency.exponentialRampToValueAtTime(293.66, now + 6.0);
 
     const osc3 = this.ctx.createOscillator();
     osc3.type = "triangle";
-    osc3.frequency.setValueAtTime(349.23, now); // F4
-    osc3.frequency.exponentialRampToValueAtTime(523.25, now + 6.0); // C5
+    osc3.frequency.setValueAtTime(293.66, now);
+    osc3.frequency.exponentialRampToValueAtTime(392.0, now + 6.0);
 
-    const g1 = this.ctx.createGain(); g1.gain.value = 0.55;
-    const g2 = this.ctx.createGain(); g2.gain.value = 0.35;
-    const g3 = this.ctx.createGain(); g3.gain.value = 0.14;
+    const g1 = this.ctx.createGain(); g1.gain.value = 0.54;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.34;
+    const g3 = this.ctx.createGain(); g3.gain.value = 0.12;
 
     osc1.connect(g1); g1.connect(filter);
     osc2.connect(g2); g2.connect(filter);
@@ -533,13 +455,13 @@ const GlassAudio = {
     osc2.start(now);
     osc3.start(now);
 
-    this.humNodes = { masterGain, oscs: [osc1, osc2, osc3] };
+    this.bowlNodes = { masterGain, oscs: [osc1, osc2, osc3] };
   },
 
-  stopWarmHum(fadeSec = 0.22) {
-    if (!this.humNodes || !this.ctx) return;
-    const { masterGain, oscs } = this.humNodes;
-    this.humNodes = null;
+  stopSingingBowl(fadeSec = 0.28) {
+    if (!this.bowlNodes || !this.ctx) return;
+    const { masterGain, oscs } = this.bowlNodes;
+    this.bowlNodes = null;
 
     const now = this.ctx.currentTime;
     try {
@@ -547,49 +469,48 @@ const GlassAudio = {
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
       masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
       oscs.forEach((o) => {
-        try { o.stop(now + fadeSec + 0.04); } catch (_) {}
+        try { o.stop(now + fadeSec + 0.05); } catch (_) {}
       });
     } catch (_) {}
   },
 
-  bellTone(freq, dur = 2.6, vol = 0.065, delay = 0) {
+  bellNote(freq, dur = 2.9, vol = 0.058, delay = 0) {
     this.unlock();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
-    const overtone = this.ctx.createOscillator();
+    const partial = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    const oGain = this.ctx.createGain();
+    const pGain = this.ctx.createGain();
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, now);
 
-    overtone.type = "sine";
-    overtone.frequency.setValueAtTime(freq * 2.756, now); // Glass-bell harmonic partial
-    oGain.gain.setValueAtTime(0.14, now);
+    partial.type = "sine";
+    partial.frequency.setValueAtTime(freq * 2, now);
+    pGain.gain.setValueAtTime(0.11, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.045);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     osc.connect(gain);
-    overtone.connect(oGain);
-    oGain.connect(gain);
+    partial.connect(pGain);
+    pGain.connect(gain);
     gain.connect(this.ctx.destination);
 
     osc.start(now);
-    overtone.start(now);
+    partial.start(now);
     osc.stop(now + dur + 0.06);
-    overtone.stop(now + dur + 0.06);
+    partial.stop(now + dur + 0.06);
   },
 
-  playFlashChime() {
-    this.stopWarmHum(0.16);
-    // Bright resonant warm glass-bell chord synced with the flash
-    const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
-    chord.forEach((freq, idx) => {
-      this.bellTone(freq, 2.7, idx === 0 ? 0.075 : 0.052, idx * 0.045);
+  playMajorTriadResolve() {
+    this.stopSingingBowl(0.32);
+    const triad = [392.0, 493.88, 587.33];
+    triad.forEach((freq, idx) => {
+      this.bellNote(freq, 3.0, idx === 0 ? 0.064 : 0.05, idx * 0.075);
     });
   }
 };
@@ -610,7 +531,7 @@ function decodeCapsule(str) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-/* ---------- Utilities, Auto-Fit & Scroll Reset ---------- */
+/* ---------- Utilities, Auto-Fit & Always-Top Scroll Reset ---------- */
 let toastTimer = null;
 function showToast(msg) {
   els.toast.textContent = msg;
@@ -693,7 +614,7 @@ function goToScreen(id) {
   requestAnimationFrame(() => fitScreenContent(target));
 }
 
-/* ---------- Typewriter Placeholder (Screen 1 — Unchanged) ---------- */
+/* ---------- Rotating Calm Typewriter Placeholders (Screen 1) ---------- */
 function startTypewriter() {
   let phraseIdx = 0;
   let charIdx = 0;
@@ -706,20 +627,20 @@ function startTypewriter() {
       els.typewriterText.textContent = phrase.slice(0, charIdx);
       if (charIdx === phrase.length) {
         deleting = true;
-        setTimeout(tick, 1750);
+        setTimeout(tick, 1900);
         return;
       }
-      setTimeout(tick, 58);
+      setTimeout(tick, 62);
     } else {
       charIdx--;
       els.typewriterText.textContent = phrase.slice(0, charIdx);
       if (charIdx === 0) {
         deleting = false;
         phraseIdx = (phraseIdx + 1) % PLACEHOLDERS.length;
-        setTimeout(tick, 320);
+        setTimeout(tick, 360);
         return;
       }
-      setTimeout(tick, 32);
+      setTimeout(tick, 34);
     }
   }
   tick();
@@ -729,7 +650,7 @@ function syncPlaceholderVisibility() {
   els.typewriterOverlay.classList.toggle("is-hidden-soft", els.situationInput.value.length > 0);
 }
 
-/* ---------- Scenario Detection & Editorial Letter Synthesis ---------- */
+/* ---------- Scenario Detection & Local Fallback Letter ---------- */
 function detectScenario(text) {
   const t = text.toLowerCase();
   if (/(pet|dog|cat|passed away|died|loss|grief|funeral|lost my|lost their)/.test(t)) return "loss";
@@ -739,43 +660,48 @@ function detectScenario(text) {
   return "general";
 }
 
-function craftPersonalizedMessage(sender, recipient, scenarioKey, situation, answers) {
-  const textAnswers = answers
+function craftFallbackMessage(sender, recipient, scenarioKey, answers) {
+  const tinyDetail = answers
     .filter((a) => a && a.type === "text" && a.value.trim())
-    .map((a) => a.value.trim().replace(/\.$/, ""));
-  const personalLine = textAnswers[0] || "";
-  const closingLine = textAnswers[1] || "";
+    .map((a) => a.value.trim().replace(/\.$/, ""))[0] || "";
 
   if (scenarioKey === "loss") {
-    const p1 = `${recipient}, I'm holding you so gently in my thoughts today. Losing someone you love leaves a quiet ache that words can't fix, and you don't need to be strong or reply to this right now.`;
-    const p2 = `${personalLine ? `I keep thinking about ${personalLine}. ` : ""}${closingLine ? `${closingLine}. ` : "You gave them a life overflowing with love. "}Whenever you want quiet company—or just silence—I'm right here.`;
-    return `${p1}\n\n${p2}`;
+    return [
+      `${recipient}, I'm holding you gently in my thoughts today. You don't need to be strong or reply right now.`,
+      tinyDetail
+        ? `${tinyDetail} was so deeply loved and lucky to have you. Whenever you want quiet company or silence, I'm here.`
+        : `They were so deeply loved and lucky to have you. Whenever you want quiet company or silence, I'm here.`
+    ].join("\n\n");
   }
 
   if (scenarioKey === "apology") {
-    const p1 = `${recipient}, I owe you an honest apology without excuses. ${personalLine ? `${personalLine}.` : "I know my actions hurt your trust, and you didn't deserve that."}`;
-    const p2 = `${closingLine ? `Moving forward, I want to ${closingLine.charAt(0).toLowerCase() + closingLine.slice(1)}. ` : "I want to earn back your trust quietly through my actions. "}Please take all the space and time you need—I care about you too much to rush how you feel.`;
-    return `${p1}\n\n${p2}`;
+    return [
+      `${recipient}, I owe you an honest apology with no excuses. I hurt your trust, and you deserved better from me.`,
+      `${tinyDetail ? `Moving forward, I'm focused on ${tinyDetail.toLowerCase()}. ` : ""}Take all the time and space you need—I care about you too much to rush this.`
+    ].join("\n\n");
   }
 
   if (scenarioKey === "crush") {
-    const p1 = `${recipient}, I wanted to be a little brave and tell you something honestly—spending time with you has quietly become my favorite part of the week.${personalLine ? ` Something I genuinely adore about you is ${personalLine.charAt(0).toLowerCase() + personalLine.slice(1)}.` : ""}`;
-    const p2 = `${closingLine ? `${closingLine}. ` : ""}Would you let me take you out sometime soon, just the two of us? Zero pressure either way—I'm just really glad you're in my life.`;
-    return `${p1}\n\n${p2}`;
+    return [
+      `${recipient}, I wanted to be a little brave and say this simply—time with you has quietly become my favorite part of the week.`,
+      `${tinyDetail ? `I really love ${tinyDetail.toLowerCase()}. ` : ""}Would you let me take you out sometime soon? Zero pressure either way.`
+    ].join("\n\n");
   }
 
   if (scenarioKey === "gratitude") {
-    const p1 = `${recipient}, I didn't want another day to pass without slowing down to thank you properly.${personalLine ? ` I still think about ${personalLine.charAt(0).toLowerCase() + personalLine.slice(1)}.` : ""} You showed up in a way that genuinely stayed with me.`;
-    const p2 = `${closingLine ? `I hope you always see ${closingLine.charAt(0).toLowerCase() + closingLine.slice(1)}. ` : ""}Thank you for being the kind of person who makes the world feel softer.`;
-    return `${p1}\n\n${p2}`;
+    return [
+      `${recipient}, I wanted to pause and thank you properly. You showed up when it truly mattered, and it stayed with me.`,
+      `${tinyDetail ? `You are genuinely ${tinyDetail.toLowerCase()}, and ` : ""}I'm so grateful to have you in my corner.`
+    ].join("\n\n");
   }
 
-  const p1 = `${recipient}, I've been carrying this quietly and wanted to share it with you gently.${personalLine ? ` I've always appreciated ${personalLine.charAt(0).toLowerCase() + personalLine.slice(1)}.` : ""}`;
-  const p2 = `You matter deeply to me, and whenever you have the energy to talk—or even just sit with this—I'm here with an open heart. ${closingLine ? `${closingLine}.` : "There's zero rush to reply—I just wanted to leave a little warmth at your door."}`;
-  return `${p1}\n\n${p2}`;
+  return [
+    `${recipient}, I've been holding this quietly and wanted to share it gently. You matter a lot to me.`,
+    `${tinyDetail ? `Thinking of ${tinyDetail.toLowerCase()} made me smile. ` : ""}There's no rush to reply—whenever you feel ready to talk, I'm here.`
+  ].join("\n\n");
 }
 
-/* ---------- Screen 3: Dynamic 1-at-a-Time Q&A (Unchanged) ---------- */
+/* ---------- Screen 3: 1-at-a-Time Simple Sliding Questions ---------- */
 function renderQuestion(direction = "none") {
   const qObj = state.questions[state.qIndex];
   const saved = state.answers[state.qIndex]?.value || "";
@@ -790,11 +716,12 @@ function renderQuestion(direction = "none") {
 
     els.qaAnswerArea.innerHTML = "";
 
-    if (qObj.type === "mcq") {
-      qObj.options.forEach((optText) => {
+    if (qObj.type === "mcq" && Array.isArray(qObj.options)) {
+      qObj.options.forEach((optText, oi) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `mcq-option${saved === optText ? " is-selected" : ""}`;
+        btn.style.setProperty("--oi", String(oi));
         btn.innerHTML = `
           <span></span>
           <span class="mcq-radio" aria-hidden="true">${saved === optText ? "✓" : ""}</span>
@@ -816,8 +743,8 @@ function renderQuestion(direction = "none") {
       const input = document.createElement("input");
       input.type = "text";
       input.className = "soft-input";
-      input.maxLength = 140;
-      input.placeholder = qObj.placeholder || "Write a short sentence...";
+      input.maxLength = 60;
+      input.placeholder = qObj.placeholder || "2–4 words, or leave blank...";
       input.value = saved;
       input.addEventListener("input", () => {
         state.answers[state.qIndex] = { q: qObj.q, type: "text", value: input.value };
@@ -861,7 +788,7 @@ function handleQaNext() {
   const current = state.answers[state.qIndex]?.value?.trim() || "";
 
   if (qObj.type === "mcq" && !current) {
-    showToast("Tap an option that feels closest.");
+    showToast("Tap the option that fits best.");
     return;
   }
 
@@ -873,7 +800,7 @@ function handleQaNext() {
   }
 }
 
-/* ---------- Screen 4: Advice Carousel & Delayed Link Reveal (Unchanged) ---------- */
+/* ---------- Screen 4: Grounding Carousel + Live Gemini Letter Generation ---------- */
 function renderAdviceTip(idx) {
   state.tipIndex = idx % state.tips.length;
   const tip = state.tips[state.tipIndex];
@@ -883,7 +810,7 @@ function renderAdviceTip(idx) {
     els.adviceTitle.textContent = tip.title;
     els.adviceBody.textContent = tip.body;
     els.adviceSlide.classList.remove("is-swapping");
-  }, 160);
+  }, 170);
 
   els.adviceDots.forEach((dot, i) => {
     dot.classList.toggle("is-active", i === state.tipIndex);
@@ -900,7 +827,7 @@ function startAdviceLoop() {
 
   state.tipTimer = setInterval(() => {
     renderAdviceTip((state.tipIndex + 1) % state.tips.length);
-  }, 4200);
+  }, 4400);
 }
 
 function stopAdviceLoop() {
@@ -908,27 +835,12 @@ function stopAdviceLoop() {
   clearTimeout(state.linkReadyTimer);
 }
 
-function openScreen4() {
+async function openScreen4() {
   const rn = state.recipientName;
   const sn = state.senderName;
-
-  const message = craftPersonalizedMessage(sn, rn, state.scenarioKey, state.situation, state.answers);
   const compactAnswers = state.answers
     .filter((a) => a && a.value && a.value.trim())
-    .map((a) => `${a.q} -> ${a.value.trim()}`);
-
-  state.capsule = {
-    sn,
-    rn,
-    k: state.scenarioKey,
-    s: state.situation,
-    a: compactAnswers,
-    m: message
-  };
-
-  const encoded = encodeCapsule(state.capsule);
-  const baseUrl = window.location.href.split("#")[0];
-  state.shareUrl = `${baseUrl}#thaw=${encoded}`;
+    .map((a) => `${a.q}: ${a.value.trim()}`);
 
   els.readyTitle.textContent = `A little warmth, ready for ${rn}.`;
   els.craftingText.textContent = `Crafting ${rn}'s space...`;
@@ -938,29 +850,63 @@ function openScreen4() {
   goToScreen("screen-4");
   startAdviceLoop();
 
-  state.linkReadyTimer = setTimeout(() => {
+  // Wait at least 2.4s so the user sees the calming tips, while Gemini crafts the note
+  const minDelay = new Promise((r) => setTimeout(r, 2400));
+  const aiResult = await callWorker({
+    action: "letter",
+    senderName: sn,
+    recipientName: rn,
+    situation: state.situation,
+    answers: compactAnswers
+  });
+  await minDelay;
+
+  const finalMessage =
+    aiResult && typeof aiResult.message === "string" && aiResult.message.trim()
+      ? aiResult.message.trim()
+      : craftFallbackMessage(sn, rn, state.scenarioKey, state.answers);
+
+  const starterChips =
+    aiResult && Array.isArray(aiResult.starterChips) && aiResult.starterChips.length >= 2
+      ? aiResult.starterChips.slice(0, 3)
+      : (SCENARIOS[state.scenarioKey] || SCENARIOS.general).starterChips;
+
+  state.capsule = {
+    sn,
+    rn,
+    k: state.scenarioKey,
+    s: state.situation,
+    m: finalMessage,
+    c: starterChips
+  };
+
+  const encoded = encodeCapsule(state.capsule);
+  const baseUrl = window.location.href.split("#")[0];
+  state.shareUrl = `${baseUrl}#thaw=${encoded}`;
+
+  if (state.screenId === "screen-4") {
     els.craftingPill.classList.add("is-hidden");
     els.readyActions.classList.remove("is-hidden");
     fitScreenContent($("screen-4"));
-  }, 3500);
-}
-
-/* =====================================================================
-   SCREEN 5 (UPGRADED): 40% -> 100% WARMTH FLOOD + BRIGHT FLASH HOLD
-   ===================================================================== */
-function positionWarmthAuraBehindButton() {
-  const rect = els.holdRingBtn.getBoundingClientRect();
-  if (rect.width > 0) {
-    els.warmthAura.style.setProperty("--aura-x", `${rect.left + rect.width / 2}px`);
-    els.warmthAura.style.setProperty("--aura-y", `${rect.top + rect.height / 2}px`);
   }
 }
 
-function resetWarmthAura(animated = false) {
-  els.warmthAura.classList.remove("is-flooding");
-  els.warmthAura.classList.toggle("is-resetting", animated);
-  els.warmthAura.style.transform = "scale(0.05)";
-  els.warmthAura.style.opacity = "0";
+/* =====================================================================
+   SCREEN 5: ORGANIC HEARTH FLAME (40% -> 100% SOFT GOLDEN BLOOM)
+   ===================================================================== */
+function positionFlameBehindButton() {
+  const rect = els.holdRingBtn.getBoundingClientRect();
+  if (rect.width > 0) {
+    els.flameField.style.setProperty("--flame-x", `${rect.left + rect.width / 2}px`);
+    els.flameField.style.setProperty("--flame-y", `${rect.top + rect.height / 2}px`);
+  }
+}
+
+function resetFlameField(animated = false) {
+  els.flameField.classList.remove("is-blooming");
+  els.flameField.classList.toggle("is-resetting", animated);
+  els.flameField.style.transform = "translate3d(-50%, -50%, 0) scale(0.2)";
+  els.flameField.style.opacity = "0";
 }
 
 function crossfadeSanctuaryCue(nextText) {
@@ -969,27 +915,27 @@ function crossfadeSanctuaryCue(nextText) {
   setTimeout(() => {
     els.sanctuaryCue.textContent = nextText;
     els.sanctuaryCue.classList.remove("is-swapping");
-  }, 150);
+  }, 160);
 }
 
 function openSanctuary(capsule) {
   state.capsule = capsule;
   state.thawed = false;
   state.chatInitialized = false;
+  state.chatHistory = [];
   state.lastCuePhase = -1;
 
   setTheme("winter");
-  resetWarmthAura(false);
-  els.thawFlash.classList.remove("is-flashing");
+  resetFlameField(false);
+  els.thawVeil.classList.remove("is-blooming");
 
-  els.sanctuaryBadgeText.textContent = `A QUIET MOMENT FROM ${capsule.sn.toUpperCase()}`;
-  els.sanctuaryTitle.textContent = `${capsule.sn} took a quiet moment to make this just for you, ${capsule.rn}.`;
+  els.sanctuaryTitle.textContent = `${capsule.sn} took a quiet moment to make this for you, ${capsule.rn}.`;
   setRingProgress(0);
   els.holdLabel.innerHTML = "Press &amp; hold<br/>for 6s";
-  els.sanctuaryCue.textContent = "A small pause. Something warm on the other side.";
+  els.sanctuaryCue.textContent = "Hold steady to let the warmth in.";
 
   goToScreen("screen-5");
-  requestAnimationFrame(positionWarmthAuraBehindButton);
+  requestAnimationFrame(positionFlameBehindButton);
 }
 
 function setRingProgress(frac) {
@@ -1002,8 +948,8 @@ function startHold(e) {
   if (state.thawed || state.isHolding) return;
   if (e && e.cancelable) e.preventDefault();
 
-  positionWarmthAuraBehindButton();
-  els.warmthAura.classList.remove("is-resetting", "is-flooding");
+  positionFlameBehindButton();
+  els.flameField.classList.remove("is-resetting", "is-blooming");
 
   state.isHolding = true;
   state.holdStart = performance.now();
@@ -1011,7 +957,7 @@ function startHold(e) {
   els.holdRingBtn.classList.add("is-holding");
   els.holdZone.classList.add("is-holding");
 
-  GlassAudio.startWarmHum();
+  Soundscape.startSingingBowl();
   tickHold();
 }
 
@@ -1022,21 +968,20 @@ function tickHold() {
   const remaining = Math.max(0, (HOLD_MS - elapsed) / 1000);
 
   setRingProgress(progress);
-  els.holdLabel.innerHTML = `${remaining.toFixed(1)}s<span class="hold-sub-cue">holding</span>`;
+  els.holdLabel.innerHTML = `${remaining.toFixed(1)}s<span class="hold-sub-cue">breathing</span>`;
 
-  // 0.0s -> 5.9s: Expand warmth-aura smoothly from scale(0.05) up to scale(0.42) (~40% of screen)
-  const auraScale = 0.05 + progress * 0.37;
-  const auraOpacity = Math.min(0.86, 0.14 + progress * 0.72);
-  els.warmthAura.style.transform = `scale(${auraScale.toFixed(4)})`;
-  els.warmthAura.style.opacity = auraOpacity.toFixed(3);
+  const flameScale = 0.2 + progress * 0.8;
+  const flameRiseY = -50 - progress * 4;
+  const flameOpacity = Math.min(0.85, progress * 0.85);
+  els.flameField.style.transform = `translate3d(-50%, ${flameRiseY.toFixed(2)}%, 0) scale(${flameScale.toFixed(4)})`;
+  els.flameField.style.opacity = flameOpacity.toFixed(3);
 
-  // Crossfade prompt text every 2 seconds
   const cuePhase = elapsed < 2000 ? 0 : elapsed < 4000 ? 1 : 2;
   if (cuePhase !== state.lastCuePhase) {
     state.lastCuePhase = cuePhase;
     const cues = [
-      "Hold steady... letting the noise fade",
-      "Warmth building... take a slow breath",
+      "Hold steady... let the rush slow down",
+      "Take one slow breath...",
       "Almost there..."
     ];
     crossfadeSanctuaryCue(cues[cuePhase]);
@@ -1057,16 +1002,16 @@ function cancelHold(silent = false) {
   els.holdRingBtn.classList.remove("is-holding");
   els.holdZone.classList.remove("is-holding");
 
-  GlassAudio.stopWarmHum(0.24);
+  Soundscape.stopSingingBowl(0.3);
 
   if (!state.thawed) {
     setRingProgress(0);
-    resetWarmthAura(!silent);
+    resetFlameField(!silent);
     els.holdLabel.innerHTML = "Press &amp; hold<br/>for 6s";
     els.sanctuaryCue.classList.remove("is-swapping");
     els.sanctuaryCue.textContent = silent
-      ? "A small pause. Something warm on the other side."
-      : "Hold gently for the full 6 seconds to open.";
+      ? "Hold steady to let the warmth in."
+      : "Keep holding gently for 6 seconds to open.";
   }
 }
 
@@ -1080,37 +1025,33 @@ function completeHold() {
   setRingProgress(1);
   els.holdLabel.textContent = "Warm";
 
-  // 1. Instant 40% -> 100% warmth flood (scale 0.42 -> 1.4 in 0.35s)
-  els.warmthAura.classList.add("is-flooding");
+  els.flameField.classList.add("is-blooming");
+  Soundscape.playMajorTriadResolve();
 
-  // 2. Sync bright resonant glass-bell chime + 0.6s full-screen flash
-  GlassAudio.playFlashChime();
-  els.thawFlash.classList.remove("is-flashing");
-  void els.thawFlash.offsetWidth; // Force reflow for clean animation restart
-  els.thawFlash.classList.add("is-flashing");
+  els.thawVeil.classList.remove("is-blooming");
+  void els.thawVeil.offsetWidth;
+  els.thawVeil.classList.add("is-blooming");
 
-  // 3. Switch theme to sunset & reveal Screen 6A right under the flash peak (~250ms)
   setTimeout(() => {
     setTheme("sunset");
     populateSunsetReveal(state.capsule);
     goToScreen("screen-6a");
-    resetWarmthAura(false);
-  }, 250);
+    resetFlameField(false);
+  }, 300);
 
   setTimeout(() => {
-    els.thawFlash.classList.remove("is-flashing");
-  }, 660);
+    els.thawVeil.classList.remove("is-blooming");
+  }, 800);
 }
 
 /* =====================================================================
-   SCREEN 6A (UPGRADED): SUNSET KEEPSAKE + CANVAS PNG DOWNLOAD
+   SCREEN 6A: SUNSET KEEPSAKE + CANVAS PNG DOWNLOAD
    ===================================================================== */
 function populateSunsetReveal(capsule) {
   els.revealFrom.textContent = `FROM ${capsule.sn.toUpperCase()}, WITH CARE`;
   els.revealSignoffName.textContent = capsule.sn;
   els.revealChatInput.value = "";
 
-  // Render editorial paragraphs cleanly
   els.revealBody.innerHTML = "";
   const paragraphs = (capsule.m || "").split(/\n\n+/).filter(Boolean);
   paragraphs.forEach((para) => {
@@ -1119,7 +1060,6 @@ function populateSunsetReveal(capsule) {
     els.revealBody.appendChild(p);
   });
 
-  // Reset affirmation pill states
   els.affirmationPills.forEach((pill) => pill.classList.remove("is-warmed"));
   els.revealScrollRegion.scrollTop = 0;
 }
@@ -1170,115 +1110,75 @@ function downloadSunsetKeepsake() {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // Warm Sunset Gradient Backdrop
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#FFF8F1");
+  bg.addColorStop(0, "#FFF9F3");
   bg.addColorStop(0.55, "#FFEDD5");
   bg.addColorStop(1, "#FED7AA");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Soft Ambient Peach Glows
-  const glow1 = ctx.createRadialGradient(220, 220, 40, 220, 220, 460);
-  glow1.addColorStop(0, "rgba(251, 146, 60, 0.28)");
-  glow1.addColorStop(1, "rgba(251, 146, 60, 0)");
-  ctx.fillStyle = glow1;
+  const glow = ctx.createRadialGradient(240, 240, 40, 240, 240, 500);
+  glow.addColorStop(0, "rgba(251, 146, 60, 0.24)");
+  glow.addColorStop(1, "rgba(251, 146, 60, 0)");
+  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  const glow2 = ctx.createRadialGradient(880, 1120, 40, 880, 1120, 480);
-  glow2.addColorStop(0, "rgba(249, 115, 22, 0.22)");
-  glow2.addColorStop(1, "rgba(249, 115, 22, 0)");
-  ctx.fillStyle = glow2;
-  ctx.fillRect(0, 0, W, H);
-
-  // Top Golden Seal
-  ctx.beginPath();
-  ctx.arc(W / 2, 138, 36, 0, Math.PI * 2);
-  ctx.fillStyle = "#FFEDD5";
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(249, 115, 22, 0.32)";
-  ctx.stroke();
-
-  ctx.fillStyle = "#EA580C";
-  ctx.font = "600 32px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("✦", W / 2, 140);
-
-  // Keepsake Heading
-  ctx.fillStyle = "#3A2318";
+  ctx.fillStyle = "#292524";
   ctx.font = "500 44px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("A little warmth, just for you.", W / 2, 220);
+  ctx.textAlign = "center";
+  ctx.fillText("A little warmth, just for you.", W / 2, 196);
 
-  // Glass Letter Card
-  const cardX = 86;
-  const cardY = 276;
-  const cardW = W - 172;
-  const cardH = 910;
+  const cardX = 88, cardY = 256, cardW = W - 176, cardH = 920;
 
   ctx.save();
-  ctx.shadowColor = "rgba(194, 65, 12, 0.14)";
-  ctx.shadowBlur = 46;
-  ctx.shadowOffsetY = 20;
+  ctx.shadowColor = "rgba(180, 83, 9, 0.12)";
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 18;
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
-  ctx.fillStyle = "rgba(255, 253, 250, 0.94)";
+  ctx.fillStyle = "rgba(255, 254, 252, 0.94)";
   ctx.fill();
   ctx.restore();
 
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(255, 240, 224, 0.98)";
+  ctx.strokeStyle = "rgba(255, 241, 226, 0.98)";
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
   ctx.stroke();
 
-  // Warm Top Accent Line Inside Card
   const barGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY);
   barGrad.addColorStop(0, "rgba(253, 186, 116, 0.2)");
   barGrad.addColorStop(0.5, "#F97316");
   barGrad.addColorStop(1, "rgba(253, 186, 116, 0.2)");
   ctx.fillStyle = barGrad;
-  ctx.fillRect(cardX + 38, cardY, cardW - 76, 6);
+  ctx.fillRect(cardX + 38, cardY, cardW - 76, 5);
 
-  // Card Meta Label
   ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#EA580C";
-  ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`FROM ${sn.toUpperCase()}, WITH CARE`, cardX + 64, cardY + 78);
+  ctx.fillStyle = "#C2410C";
+  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`FROM ${sn.toUpperCase()}, WITH CARE`, cardX + 68, cardY + 84);
 
-  // Wrapped Letter Text
-  ctx.fillStyle = "#3A2318";
-  ctx.font = "400 32px -apple-system, BlinkMacSystemFont, sans-serif";
-  const lines = wrapCanvasText(ctx, m, cardW - 128);
-  let y = cardY + 150;
-  const lineH = 49;
-  const maxLines = 12;
-  lines.slice(0, maxLines).forEach((line) => {
-    if (line === "") {
-      y += 22;
-    } else {
-      ctx.fillText(line, cardX + 64, y);
-      y += lineH;
-    }
+  ctx.fillStyle = "#292524";
+  ctx.font = "400 33px -apple-system, BlinkMacSystemFont, sans-serif";
+  const lines = wrapCanvasText(ctx, m, cardW - 136);
+  let y = cardY + 162;
+  lines.slice(0, 12).forEach((line) => {
+    if (line === "") y += 28;
+    else { ctx.fillText(line, cardX + 68, y); y += 54; }
   });
 
-  // Signature Block
   const sigY = cardY + cardH - 124;
-  ctx.fillStyle = "#9E745E";
+  ctx.fillStyle = "#78716C";
   ctx.font = "400 25px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Always in your corner,", cardX + 64, sigY);
+  ctx.fillText("Always in your corner,", cardX + 68, sigY);
 
   ctx.fillStyle = "#9A3412";
   ctx.font = "italic 500 44px Georgia, serif";
-  ctx.fillText(sn, cardX + 64, sigY + 54);
+  ctx.fillText(sn, cardX + 68, sigY + 54);
 
-  // Footer Watermark
   ctx.textAlign = "center";
-  ctx.fillStyle = "#9E745E";
+  ctx.fillStyle = "#78716C";
   ctx.font = "500 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("✦ thaw.   •   made for being human.", W / 2, H - 72);
+  ctx.fillText("✦ thaw.", W / 2, H - 72);
 
-  // Trigger Download
   const safeName = (rn || "keepsake").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const link = document.createElement("a");
   link.download = `thaw-${safeName}-keepsake.png`;
@@ -1287,11 +1187,11 @@ function downloadSunsetKeepsake() {
   link.click();
   document.body.removeChild(link);
 
-  showToast("Sunset keepsake saved!");
+  showToast("Keepsake saved");
 }
 
 /* =====================================================================
-   SCREEN 6B (UPGRADED): FLAGSHIP APPLE-GRADE WARM AI COMPANION
+   SCREEN 6B: LIVE GEMINI AI COMPANION + AUTOMATIC LOCAL FALLBACK
    ===================================================================== */
 function checkCrisis(text) {
   const re = /\b(suicide|kill myself|end my life|want to die|self[- ]?harm|hurt myself|no reason to live|can't go on)\b/i;
@@ -1306,19 +1206,7 @@ function appendBubble(text, role) {
 
   const bubble = document.createElement("div");
   bubble.className = `bubble bubble--${role}`;
-
-  if (role === "ai") {
-    const tag = document.createElement("div");
-    tag.className = "bubble__ai-tag";
-    tag.innerHTML = `<span aria-hidden="true">✦</span><span>Thaw Companion</span>`;
-    const body = document.createElement("div");
-    body.className = "bubble__text";
-    body.textContent = text;
-    bubble.appendChild(tag);
-    bubble.appendChild(body);
-  } else {
-    bubble.textContent = text;
-  }
+  bubble.textContent = text;
 
   row.appendChild(bubble);
   els.chatThread.appendChild(row);
@@ -1333,7 +1221,6 @@ function appendTypingIndicator() {
   const bubble = document.createElement("div");
   bubble.className = "bubble bubble--ai";
   bubble.innerHTML = `
-    <div class="bubble__ai-tag"><span aria-hidden="true">✦</span><span>Thaw Companion</span></div>
     <div class="typing-dots" aria-label="Companion is typing">
       <span class="typing-dot"></span>
       <span class="typing-dot"></span>
@@ -1348,8 +1235,11 @@ function appendTypingIndicator() {
 }
 
 function renderStarterChips(capsule) {
-  const scenario = SCENARIOS[capsule.k] || SCENARIOS.general;
-  const chips = scenario.starterChips || SCENARIOS.general.starterChips;
+  const chips =
+    Array.isArray(capsule.c) && capsule.c.length
+      ? capsule.c
+      : (SCENARIOS[capsule.k] || SCENARIOS.general).starterChips;
+
   els.chatChips.innerHTML = "";
   chips.forEach((label) => {
     const btn = document.createElement("button");
@@ -1362,57 +1252,54 @@ function renderStarterChips(capsule) {
 }
 
 function buildCompanionWelcome(capsule) {
-  const sn = capsule.sn;
-  const rn = capsule.rn;
-  if (capsule.k === "loss") {
-    return `Hi ${rn}. I'm so sorry for what you're carrying right now. ${sn} put this together so you'd feel supported without any pressure to text back. Everything here stays completely private between us.`;
+  const { sn, rn, k } = capsule;
+  if (k === "loss") {
+    return `Hi ${rn}. I'm so sorry for what you're carrying. Everything here stays private—no pressure to reply to ${sn} until you're ready.`;
   }
-  if (capsule.k === "apology") {
-    return `Hi ${rn}. Receiving an apology from ${sn} can stir up mixed feelings—relief, hurt, or needing space. Nothing you type here is sent back to them. I can help you process or draft a gentle boundary.`;
+  if (k === "apology") {
+    return `Hi ${rn}. Receiving an apology from ${sn} can bring mixed feelings. Everything here stays private—I can help you sort your thoughts or set a boundary.`;
   }
-  if (capsule.k === "crush") {
-    return `Hi ${rn}—that took real courage from ${sn}! Take a breath and notice how you genuinely feel. Everything here stays private; I can help you craft a warm yes, a playful reply, or a kind, honest no.`;
+  if (k === "crush") {
+    return `Hi ${rn}. That took real warmth from ${sn}. Take a slow breath—everything here stays private, whether you want to craft a yes or a gentle no.`;
   }
-  return `Hi ${rn}. ${sn} shared this with a lot of care for you, and everything we talk about here stays private on your screen. I already have the context—no need to explain the backstory.`;
+  return `Hi ${rn}. Everything we share here stays completely private on your screen. I already have the context from ${sn}'s note whenever you're ready.`;
 }
 
-function buildContextAwareReply(userMsg, capsule) {
+function buildFallbackReply(userMsg, capsule) {
   const t = userMsg.toLowerCase();
-  const sn = capsule.sn;
-  const rn = capsule.rn;
+  const { sn, rn, k } = capsule;
 
   if (/(down gently|let them down|gentle no|not interested|friends)/.test(t)) {
-    return `Here is a warm, honest way to reply to ${sn} without making it awkward:\n\n"Thank you for being so brave and kind—this genuinely meant a lot to read. I really value you, though I see us best as friends and wanted to be honest with you."`;
+    return `Here is a warm, kind reply for ${sn}:\n\n"Thank you for being so open and thoughtful. I genuinely appreciate you, though I see us best as friends."`;
   }
-
-  if (/(space|time|not ready|boundary|overwhelm|pause|later)/.test(t)) {
-    return `It's completely fair to take your time, ${rn}. Here's a gentle boundary you could send ${sn}:\n\n"Thank you for making this for me—I read every word. I need a little quiet space to sit with it, and I'll reach back out when I'm ready."`;
+  if (/(space|time|boundary|not ready|pause|later)/.test(t)) {
+    return `It's completely okay to go slowly, ${rn}. You could send ${sn}:\n\n"Thank you for sharing this with me. I need a little quiet time to sit with it, and I'll reach back out soon."`;
   }
-
-  if (/(yes|reply|respond|say back|text back|write|draft|follow-up)/.test(t)) {
-    if (capsule.k === "crush") {
-      return `Here are two natural ways to reply to ${sn}:\n\n• Warm & excited: "This genuinely made my whole week. I'd really love that—when are you free?"\n• Curious & easygoing: "You made me smile so much reading this. Let's grab coffee soon and talk!"`;
+  if (/(reply|respond|write|draft|follow-up|yes)/.test(t)) {
+    if (k === "crush") {
+      return `Two natural ways to reply to ${sn}:\n\n• Warm yes: "This genuinely made my week. I'd really love that—when are you free?"\n• Easygoing: "You made me smile so much reading this. Let's grab coffee soon."`;
     }
-    if (capsule.k === "apology") {
-      return `Two grounded ways to reply to ${sn}:\n\n• Open to talking: "Thank you for owning up to this without excuses. I appreciate it—can we talk tomorrow?"\n• Needing space: "I'm glad you apologized, though I'm still hurt and need a couple days before we talk."`;
+    if (k === "apology") {
+      return `Two calm replies for ${sn}:\n\n• Open: "Thank you for owning this honestly. Let's talk calmly tomorrow."\n• Unhurried: "I appreciate you saying this. I still need a day to process before we talk."`;
     }
-    return `Here are two gentle replies you could send ${sn}:\n\n• Warm: "Reading this really meant a lot to me. Thank you for being so thoughtful."\n• Short & honest: "Thank you for this—I don't have many words right now, but I really appreciate you."`;
+    return `Two simple replies for ${sn}:\n\n• Warm: "Reading this really meant a lot to me. Thank you."\n• Short: "Thank you for being so thoughtful—I really appreciate you."`;
   }
-
-  if (/(vent|feel|sad|hurt|cry|confused|nervous|happy|touched|anxious|sort)/.test(t)) {
-    return `Thank you for being honest about that, ${rn}. Whatever you're feeling after reading ${sn}'s note makes complete sense. You can let it all out here—what part of their note hit you the strongest?`;
+  if (/(vent|feel|sad|hurt|cry|confused|nervous|overwhelm)/.test(t)) {
+    return `Take your time, ${rn}. You don't need to filter anything here. What part of ${sn}'s note landed heaviest for you?`;
   }
-
-  return `I hear you, ${rn}. Knowing what ${sn} shared with you, you don't have to rush into the "perfect" reaction. Tell me if you want to vent freely, set a gentle boundary, or get 2 short reply drafts you can tweak.`;
+  return `I'm here with you, ${rn}. You don't have to rush into the perfect reply—tell me if you want to vent freely, set a boundary, or see two short reply ideas.`;
 }
 
 function ensureChatInitialized() {
   if (state.chatInitialized) return;
   state.chatInitialized = true;
+  state.chatHistory = [];
   els.chatThread.innerHTML = "";
   els.crisisBanner.classList.add("is-hidden");
   renderStarterChips(state.capsule);
-  appendBubble(buildCompanionWelcome(state.capsule), "ai");
+  const welcome = buildCompanionWelcome(state.capsule);
+  appendBubble(welcome, "ai");
+  state.chatHistory.push({ role: "assistant", text: welcome });
 }
 
 async function handleSendChat(rawText, fromRevealScreen = false) {
@@ -1426,18 +1313,33 @@ async function handleSendChat(rawText, fromRevealScreen = false) {
 
   checkCrisis(msg);
   appendBubble(msg, "user");
+  state.chatHistory.push({ role: "user", text: msg });
   els.revealChatInput.value = "";
   els.chatPageInput.value = "";
 
   const typingRow = appendTypingIndicator();
-  await new Promise((r) => setTimeout(r, 620));
 
-  const reply = buildContextAwareReply(msg, state.capsule);
+  const aiResult = await callWorker({
+    action: "chat",
+    senderName: state.capsule.sn,
+    recipientName: state.capsule.rn,
+    situation: state.capsule.s || "",
+    letter: state.capsule.m || "",
+    userMessage: msg,
+    history: state.chatHistory
+  });
+
+  const reply =
+    aiResult && typeof aiResult.reply === "string" && aiResult.reply.trim()
+      ? aiResult.reply.trim()
+      : buildFallbackReply(msg, state.capsule);
+
   typingRow.remove();
   appendBubble(reply, "ai");
+  state.chatHistory.push({ role: "assistant", text: reply });
 }
 
-/* ---------- Hash Routing (Loads Shared #thaw=... Directly into Screen 5) ---------- */
+/* ---------- Hash Routing (#thaw=... Opens Directly in Screen 5) ---------- */
 function checkUrlHash() {
   const hash = window.location.hash || "";
   if (hash.startsWith("#thaw=")) {
@@ -1448,11 +1350,11 @@ function checkUrlHash() {
         return;
       }
     } catch (_) {
-      showToast("That link looks incomplete—starting fresh.");
+      showToast("Link looks incomplete—starting fresh.");
     }
   }
   setTheme("winter");
-  resetWarmthAura(false);
+  resetFlameField(false);
   goToScreen("screen-1");
 }
 
@@ -1462,7 +1364,7 @@ els.brandBtn.addEventListener("click", () => {
     history.replaceState(null, "", window.location.href.split("#")[0]);
   }
   setTheme("winter");
-  resetWarmthAura(false);
+  resetFlameField(false);
   goToScreen("screen-1");
 });
 
@@ -1477,31 +1379,53 @@ els.situationInput.addEventListener("keydown", (e) => {
 els.s1ContinueBtn.addEventListener("click", () => {
   const val = els.situationInput.value.trim();
   if (!val) {
-    showToast("Share a few words about what's on your mind.");
+    showToast("Share a few words to begin.");
     els.situationInput.focus();
     return;
   }
+
   state.situation = val;
   state.scenarioKey = detectScenario(val);
   state.questions = SCENARIOS[state.scenarioKey].questions;
   state.tips = SCENARIOS[state.scenarioKey].tips;
   state.qIndex = 0;
   state.answers = [];
+
+  // Pre-fetch ultra-simple AI questions in the background while user enters names
+  state.questionsPromise = callWorker({ action: "questions", situation: val }, 4500);
+
   goToScreen("screen-2");
 });
 
 els.s2BackBtn.addEventListener("click", () => goToScreen("screen-1"));
 
-els.s2ContinueBtn.addEventListener("click", () => {
+els.s2ContinueBtn.addEventListener("click", async () => {
   const sn = els.senderNameInput.value.trim();
   const rn = els.recipientNameInput.value.trim();
   if (!sn || !rn) {
-    showToast("Please enter both your name and their name.");
+    showToast("Please enter both first names.");
     (!sn ? els.senderNameInput : els.recipientNameInput).focus();
     return;
   }
+
   state.senderName = sn;
   state.recipientName = rn;
+
+  // Apply AI-generated simple questions if ready (otherwise use instant local fallback)
+  if (state.questionsPromise) {
+    els.s2ContinueBtn.disabled = true;
+    const aiData = await state.questionsPromise;
+    state.questionsPromise = null;
+    els.s2ContinueBtn.disabled = false;
+
+    if (aiData && Array.isArray(aiData.questions) && aiData.questions.length >= 3) {
+      state.questions = aiData.questions.slice(0, 5);
+    }
+    if (aiData && Array.isArray(aiData.tips) && aiData.tips.length >= 2) {
+      state.tips = aiData.tips.slice(0, 3);
+    }
+  }
+
   state.qIndex = 0;
   renderQuestion("none");
   goToScreen("screen-3");
@@ -1530,13 +1454,13 @@ els.adviceDots.forEach((dot) => {
     clearInterval(state.tipTimer);
     state.tipTimer = setInterval(() => {
       renderAdviceTip((state.tipIndex + 1) % state.tips.length);
-    }, 4200);
+    }, 4400);
   });
 });
 
 els.copyLinkPill.addEventListener("click", async () => {
   const ok = await copyToClipboard(state.shareUrl);
-  showToast(ok ? "Custom link copied to clipboard" : "Tap Preview to open their space");
+  showToast(ok ? "Custom link copied" : "Tap Preview to open their space");
 });
 
 els.previewSpaceBtn.addEventListener("click", () => {
@@ -1545,7 +1469,6 @@ els.previewSpaceBtn.addEventListener("click", () => {
   openSanctuary(state.capsule);
 });
 
-// Unified Android Touch / Pointer Hold Handling (Screen 5)
 els.holdRingBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 els.holdRingBtn.addEventListener("pointerdown", (e) => {
   if (els.holdRingBtn.setPointerCapture) {
@@ -1558,7 +1481,6 @@ els.holdRingBtn.addEventListener("pointerleave", () => cancelHold(false));
 els.holdRingBtn.addEventListener("pointercancel", () => cancelHold(false));
 els.holdRingBtn.addEventListener("lostpointercapture", () => cancelHold(false));
 
-// Screen 6A Interactions (Affirmation pills, Save Keepsake PNG, Bottom Chat Composer)
 els.affirmationPills.forEach((pill) => {
   pill.addEventListener("click", () => {
     pill.classList.toggle("is-warmed");
@@ -1586,7 +1508,7 @@ els.closeCrisisBtn.addEventListener("click", () => els.crisisBanner.classList.ad
 window.addEventListener("hashchange", checkUrlHash);
 window.addEventListener("resize", () => {
   fitScreenContent($(state.screenId));
-  if (state.screenId === "screen-5") positionWarmthAuraBehindButton();
+  if (state.screenId === "screen-5") positionFlameBehindButton();
 });
 
 // Boot
