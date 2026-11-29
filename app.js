@@ -1,14 +1,16 @@
 /* =====================================================================
-   THAW — Phase 2 Live AI Build (Cloudflare Worker + Automatic Fallbacks)
-   - Ultra-simple 1-tap MCQ questions + 1 optional 2-word detail
-   - Background pre-fetching for instant transitions
-   - Organic 3-Blob Hearth Flame + Singing-Bowl Web Audio
-   - Zero-DB #thaw= Base64 URL Hash + Sunset Keepsake PNG Export
+   THAW — Live AI Build (Cloudflare Worker + Dynamic 4-Card Keepsake Deck)
+   - 72vmin Organic 3-Blob Flame Field driven directly by rAF (0.22 -> 1.18 -> 2.8)
+   - Singing-Bowl Web Audio (< 440Hz) + G-Major Triad Bell Resolve
+   - Creator Preview Detection (localStorage) + Prewritten Native Share
+   - Clean Form Reset on Refresh, Revisit, bfcache & Home Navigation
+   - Zero AI Chat | Zero-DB #thaw= Hash | Multi-Card 1080x1350 PNG Export
    ===================================================================== */
 
-const WORKER_URL = "https://thaw-api.wagervisualsff.workers.dev/"; // <-- Paste your https://...workers.dev URL here
+const WORKER_URL = "https://thaw-api.wagervisualsff.workers.dev/";
 const HOLD_MS = 6000;
 const RING_CIRC = 2 * Math.PI * 76; // ~477.52
+const CREATED_STORAGE_KEY = "thaw_created_v1";
 
 /* ---------- Calm Rotating Placeholders (Screen 1) ---------- */
 const PLACEHOLDERS = [
@@ -18,7 +20,7 @@ const PLACEHOLDERS = [
   "Thank someone who helped..."
 ];
 
-/* ---------- Ultra-Simple Local Fallback Scenarios (4 Quick Taps + 1 Tiny Optional Detail) ---------- */
+/* ---------- Gentle Local Fallback Scenarios (4 Quick Taps + 1 Light Optional Line) ---------- */
 const SCENARIOS = {
   loss: {
     questions: [
@@ -29,24 +31,24 @@ const SCENARIOS = {
       },
       {
         type: "mcq",
-        q: "What helps them most?",
-        options: ["Quiet company", "A gentle check-in", "Space to breathe", "A warm distraction"]
+        q: "What helps them most right now?",
+        options: ["Quiet company", "A gentle check-in", "Space to breathe", "Remembering happy moments"]
       },
       {
         type: "mcq",
-        q: "Pick the vibe of your note.",
-        options: ["Soft & gentle", "Short & honest", "Warm & comforting"]
+        q: "How should your words feel?",
+        options: ["Soft & unhurried", "Warm & steady", "Simple & heartfelt"]
       },
       {
         type: "mcq",
-        q: "Can you offer a small help?",
-        options: ["Drop off food / chai", "Sit quietly together", "Just send love today"]
+        q: "Any small gesture you can offer?",
+        options: ["Sit quietly with them", "Drop off a warm meal or chai", "Just send love today"]
       },
       {
         type: "text",
         optional: true,
-        q: "Name of who they lost? (optional)",
-        placeholder: "e.g. Bruno, or leave blank"
+        q: "Their pet's name or a tiny memory? (optional)",
+        placeholder: "e.g. Bruno greeting everyone at the door"
       }
     ],
     tips: [
@@ -55,18 +57,58 @@ const SCENARIOS = {
         body: "Sit beside them rather than across from them. A gentle \"I'm here\" carries more warmth than polished words."
       },
       {
-        title: "Leave room for quiet.",
-        body: "You don't need to fill every silence or fix what hurts. Steady company helps their mind settle."
+        title: "Leave room for tears and quiet.",
+        body: "You don't need to fix the ache or fill every silence. Letting them feel safe crying is already a huge gift."
       },
       {
         title: "Offer one small, specific help.",
-        body: "Instead of \"let me know if you need anything,\" try \"I can drop off chai at 6.\""
+        body: "Instead of \"let me know if you need anything,\" try \"I can drop off chai or sit with you for ten minutes.\""
+      }
+    ]
+  },
+
+  crush: {
+    questions: [
+      {
+        type: "mcq",
+        q: "How well do you know them?",
+        options: ["Close friends", "Talk often", "Friendly acquaintance", "New spark"]
+      },
+      {
+        type: "mcq",
+        q: "What draws you to them most?",
+        options: ["How easy it feels around them", "Their warmth & kindness", "Their laugh & energy", "The way they think"]
+      },
+      {
+        type: "mcq",
+        q: "Ideal low-pressure hangout?",
+        options: ["Coffee & a slow walk", "Grabbing a bite together", "Dessert or sunset", "Keep it open to them"]
+      },
+      {
+        type: "mcq",
+        q: "Pick the tone of your ask.",
+        options: ["Warm & sincere", "Calm & brave", "Light & natural"]
+      },
+      {
+        type: "text",
+        optional: true,
+        q: "One small thing you really like about them? (optional)",
+        placeholder: "e.g. How they remember tiny things people say"
       }
     ],
-    starterChips: [
-      "Help me write a reply",
-      "Tell them I need space",
-      "Let me vent for a moment"
+    tips: [
+      {
+        title: "Be warm, not rehearsed.",
+        body: "A slightly nervous, genuine smile feels far more disarming than a practiced line."
+      },
+      {
+        title: "Keep the invitation easy.",
+        body: "Suggesting a simple plan removes awkward guesswork while leaving them room to answer comfortably."
+      },
+      {
+        title: "Breathe through the pause.",
+        body: "Surprise often looks like a few quiet seconds. Take one slow breath and let your honesty land."
+      }
     ]
   },
 
@@ -80,93 +122,38 @@ const SCENARIOS = {
       {
         type: "mcq",
         q: "What happened?",
-        options: ["Broke a promise", "Said something hurtful", "Forgot / wasn't there", "Went quiet too long"]
+        options: ["Broke a promise", "Said something hurtful", "Wasn't there when it mattered", "Went quiet too long"]
       },
       {
         type: "mcq",
         q: "How should this feel?",
-        options: ["Warm & gentle", "Direct, no excuses", "Calm & unhurried"]
+        options: ["Warm & gentle", "Direct, no excuses", "Calm & patient"]
       },
       {
         type: "mcq",
         q: "What next step feels right?",
-        options: ["Give them space first", "Talk when they're ready", "Make it up to them"]
+        options: ["Give them space first", "Talk when they're ready", "Show up more steadily"]
       },
       {
         type: "text",
         optional: true,
-        q: "One word for what you'll do better? (optional)",
-        placeholder: "e.g. Listen, show up, or leave blank"
+        q: "One simple thing you'll do better? (optional)",
+        placeholder: "e.g. Listen before reacting, or leave blank"
       }
     ],
     tips: [
       {
         title: "Own the impact, skip the \"but.\"",
-        body: "Name what happened clearly without defending your intent in the same breath. Simplicity builds trust faster."
+        body: "Name what happened clearly without defending your intent in the same breath. Simplicity rebuilds trust faster."
       },
       {
         title: "Leave room for quiet.",
-        body: "They may need an hour or a day to exhale. Patience shows your apology is real."
+        body: "They may need an hour or a day to exhale. Patience shows your apology is genuinely about them."
       },
       {
         title: "Let consistency finish the sentence.",
         body: "Keep your next small commitment calmly and quietly. Trust repairs through steady follow-through."
       }
-    ],
-    starterChips: [
-      "Help me set a boundary",
-      "How do I respond calmly?",
-      "Let me vent for a moment"
-    ]
-  },
-
-  crush: {
-    questions: [
-      {
-        type: "mcq",
-        q: "How well do you know them?",
-        options: ["Close friends", "Talk often", "Friendly acquaintance", "New spark"]
-      },
-      {
-        type: "mcq",
-        q: "Pick your vibe.",
-        options: ["Warm & sincere", "Short & brave", "Light & playful"]
-      },
-      {
-        type: "mcq",
-        q: "Ideal first hangout?",
-        options: ["Coffee & a walk", "Cozy dinner", "Dessert or sunset", "Keep it open"]
-      },
-      {
-        type: "mcq",
-        q: "How should it end?",
-        options: ["Zero pressure either way", "Ask for this weekend", "Keep it sweet & simple"]
-      },
-      {
-        type: "text",
-        optional: true,
-        q: "One thing you like about them? (optional)",
-        placeholder: "e.g. Their laugh, or leave blank"
-      }
-    ],
-    tips: [
-      {
-        title: "Be warm, not rehearsed.",
-        body: "A slightly nervous, real smile feels far safer than a perfect script."
-      },
-      {
-        title: "Keep the invitation easy.",
-        body: "Suggesting a simple plan removes guesswork while leaving them room to answer comfortably."
-      },
-      {
-        title: "Breathe through the pause.",
-        body: "Surprise often looks like a few quiet seconds. Take one slow breath and let your words land."
-      }
-    ],
-    starterChips: [
-      "Help me write a reply",
-      "How do I respond calmly?",
-      "Help me let them down gently"
     ]
   },
 
@@ -180,7 +167,7 @@ const SCENARIOS = {
       {
         type: "mcq",
         q: "How did they help?",
-        options: ["Listened when I needed it", "Helped me solve something", "Showed up unexpectedly", "Always supports me"]
+        options: ["Listened when I needed it", "Helped me figure something out", "Showed up unexpectedly", "Always has my back"]
       },
       {
         type: "mcq",
@@ -189,14 +176,14 @@ const SCENARIOS = {
       },
       {
         type: "mcq",
-        q: "Want to add a gesture?",
+        q: "Want to add a small gesture?",
         options: ["Coffee / treat on me", "Catch up soon", "Just a warm thank-you"]
       },
       {
         type: "text",
         optional: true,
-        q: "One word that describes them? (optional)",
-        placeholder: "e.g. Steady, kind, or leave blank"
+        q: "One thing about them you appreciate? (optional)",
+        placeholder: "e.g. How calm they stay when I'm stressed"
       }
     ],
     tips: [
@@ -212,11 +199,6 @@ const SCENARIOS = {
         title: "Pair words with a small gesture.",
         body: "Their favorite warm drink or a quick check-in next week turns gratitude into a shared memory."
       }
-    ],
-    starterChips: [
-      "Help me write a reply",
-      "How do I respond calmly?",
-      "Suggest a warm follow-up"
     ]
   },
 
@@ -229,7 +211,7 @@ const SCENARIOS = {
       },
       {
         type: "mcq",
-        q: "What's your main goal?",
+        q: "What's your main hope here?",
         options: ["Comfort them", "Be honest gently", "Reconnect warmly", "Share appreciation"]
       },
       {
@@ -245,8 +227,8 @@ const SCENARIOS = {
       {
         type: "text",
         optional: true,
-        q: "One tiny detail to include? (optional)",
-        placeholder: "e.g. A shared joke, or leave blank"
+        q: "One small detail to weave in? (optional)",
+        placeholder: "e.g. A shared joke or moment, or leave blank"
       }
     ],
     tips: [
@@ -262,11 +244,6 @@ const SCENARIOS = {
         title: "Offer one small, specific step.",
         body: "A quiet walk, a warm drink, or checking in tomorrow grounds your words in steady care."
       }
-    ],
-    starterChips: [
-      "Help me write a reply",
-      "How do I respond calmly?",
-      "Let me vent for a moment"
     ]
   }
 };
@@ -284,19 +261,17 @@ const state = {
   tips: [],
   tipIndex: 0,
   tipTimer: null,
-  linkReadyTimer: null,
   questionsPromise: null,
   capsule: null,
   shareUrl: "",
+  currentEncoded: "",
+  isCreatorPreview: false,
 
   isHolding: false,
   holdStart: 0,
   rafId: null,
   lastCuePhase: -1,
-  thawed: false,
-
-  chatInitialized: false,
-  chatHistory: []
+  thawed: false
 };
 
 /* ---------- DOM Elements ---------- */
@@ -323,7 +298,9 @@ const els = {
   qaSlideBody: $("qaSlideBody"),
   qaCounter: $("qaCounter"),
   qaQuestionTitle: $("qaQuestionTitle"),
+  qaQuestionSub: $("qaQuestionSub"),
   qaAnswerArea: $("qaAnswerArea"),
+  qaSkipBtn: $("qaSkipBtn"),
   qaNextBtn: $("qaNextBtn"),
 
   s4BackBtn: $("s4BackBtn"),
@@ -335,6 +312,8 @@ const els = {
   craftingPill: $("craftingPill"),
   craftingText: $("craftingText"),
   readyActions: $("readyActions"),
+  s4ShareBtn: $("s4ShareBtn"),
+  s4ShareLabel: $("s4ShareLabel"),
   copyLinkPill: $("copyLinkPill"),
   previewSpaceBtn: $("previewSpaceBtn"),
 
@@ -344,24 +323,140 @@ const els = {
   ringProgress: $("ringProgress"),
   holdLabel: $("holdLabel"),
   sanctuaryCue: $("sanctuaryCue"),
+  s5CreatorDock: $("s5CreatorDock"),
+  s5ShareBtn: $("s5ShareBtn"),
+  s5ShareLabel: $("s5ShareLabel"),
 
-  revealScrollRegion: $("revealScrollRegion"),
+  deckScrollRegion: $("deckScrollRegion"),
   revealFrom: $("revealFrom"),
-  revealBody: $("revealBody"),
-  revealSignoffName: $("revealSignoffName"),
-  affirmationPills: document.querySelectorAll("#screen-6a .affirmation-pill"),
+  s6CreatorBar: $("s6CreatorBar"),
+  s6CreatorLabel: $("s6CreatorLabel"),
+  s6ShareBtn: $("s6ShareBtn"),
+  s6ShareLabel: $("s6ShareLabel"),
+  s6CopyBtn: $("s6CopyBtn"),
+  cardDeck: $("cardDeck"),
+  affirmationPills: document.querySelectorAll("#screen-6 .affirmation-pill"),
   saveKeepsakeBtn: $("saveKeepsakeBtn"),
-  revealChatForm: $("revealChatForm"),
-  revealChatInput: $("revealChatInput"),
-
-  backToMessageBtn: $("backToMessageBtn"),
-  crisisBanner: $("crisisBanner"),
-  closeCrisisBtn: $("closeCrisisBtn"),
-  chatThread: $("chatThread"),
-  chatChips: $("chatChips"),
-  chatPageForm: $("chatPageForm"),
-  chatPageInput: $("chatPageInput")
+  s6BottomShareBtn: $("s6BottomShareBtn"),
+  s6BottomShareLabel: $("s6BottomShareLabel"),
+  sendOwnBtn: $("sendOwnBtn")
 };
+
+/* =====================================================================
+   CREATOR OWNERSHIP (localStorage) + PREWRITTEN NATIVE SHARE
+   ===================================================================== */
+function fingerprintEncoded(str) {
+  let h1 = 2166136261;
+  let h2 = 5381;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619);
+    h2 = ((h2 << 5) + h2) ^ c;
+  }
+  return `${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}-${str.length}`;
+}
+
+function getCreatedFingerprints() {
+  try {
+    const raw = localStorage.getItem(CREATED_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function markCapsuleAsCreated(encoded) {
+  if (!encoded) return;
+  try {
+    const fp = fingerprintEncoded(encoded);
+    const list = getCreatedFingerprints().filter((item) => item !== fp);
+    list.unshift(fp);
+    localStorage.setItem(CREATED_STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+  } catch (_) {}
+}
+
+function isCreatorOfCapsule(encoded) {
+  if (!encoded) return false;
+  try {
+    const fp = fingerprintEncoded(encoded);
+    return getCreatedFingerprints().includes(fp);
+  } catch (_) {
+    return false;
+  }
+}
+
+function buildPrewrittenShareMessage(capsule) {
+  const rn = capsule?.rn || "hey";
+  const k = capsule?.k || "general";
+
+  if (k === "loss") {
+    return `Hey ${rn}, I took a quiet moment to put something together for you. No rush to reply—open it whenever you have a calm minute.`;
+  }
+  if (k === "crush") {
+    return `Hey ${rn}, I wanted to tell you something honestly without rushing it. Open this whenever you have a quiet minute.`;
+  }
+  if (k === "apology") {
+    return `Hey ${rn}, I took a quiet moment to write something honest for you. No rush at all—open it whenever you feel ready.`;
+  }
+  if (k === "gratitude") {
+    return `Hey ${rn}, I wanted to pause and leave a little thank-you for you. Open this when you have a quiet moment.`;
+  }
+  return `Hey ${rn}, I took a quiet moment to make this for you. Open it whenever you have a calm minute.`;
+}
+
+function getActiveShareUrl() {
+  if (state.shareUrl) return state.shareUrl;
+  const baseUrl = window.location.href.split("#")[0];
+  if (state.currentEncoded) return `${baseUrl}#thaw=${state.currentEncoded}`;
+  if (state.capsule) return `${baseUrl}#thaw=${encodeCapsule(state.capsule)}`;
+  return window.location.href;
+}
+
+async function shareCurrentCapsule() {
+  if (!state.capsule) return;
+  const url = getActiveShareUrl();
+  const rn = state.capsule.rn || "them";
+  const intro = buildPrewrittenShareMessage(state.capsule);
+  const fullMessage = `${intro}\n\n${url}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `For ${rn} — thaw.`,
+        text: intro,
+        url
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  const ok = await copyToClipboard(fullMessage);
+  showToast(ok ? "Message & link copied — ready to paste" : "Could not share right now");
+}
+
+async function copyCurrentLinkOnly() {
+  const url = getActiveShareUrl();
+  const ok = await copyToClipboard(url);
+  showToast(ok ? "Link copied" : "Could not copy link");
+}
+
+function syncCreatorPreviewUI(capsule) {
+  const showCreator = Boolean(state.isCreatorPreview && capsule);
+  const rn = capsule?.rn || "them";
+
+  els.s5CreatorDock.classList.toggle("is-hidden", !showCreator);
+  els.s5ShareLabel.textContent = `Share with ${rn}`;
+
+  els.s6CreatorBar.classList.toggle("is-hidden", !showCreator);
+  els.s6CreatorLabel.textContent = `Previewing what ${rn} will see`;
+  els.s6ShareLabel.textContent = "Share";
+
+  els.s6BottomShareBtn.classList.toggle("is-hidden", !showCreator);
+  els.s6BottomShareLabel.textContent = `Share with ${rn}`;
+}
 
 /* =====================================================================
    CLOUDFLARE WORKER API BRIDGE (With Timeout + Silent Local Fallback)
@@ -370,7 +465,7 @@ function isWorkerConfigured() {
   return WORKER_URL && WORKER_URL.startsWith("http") && !WORKER_URL.includes("PASTE_YOUR");
 }
 
-async function callWorker(payload, timeoutMs = 6500) {
+async function callWorker(payload, timeoutMs = 8500) {
   if (!isWorkerConfigured()) return null;
 
   const controller = new AbortController();
@@ -419,8 +514,8 @@ const Soundscape = {
     const filter = this.ctx.createBiquadFilter();
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(240, now);
-    filter.frequency.exponentialRampToValueAtTime(640, now + 6.0);
+    filter.frequency.setValueAtTime(220, now);
+    filter.frequency.exponentialRampToValueAtTime(420, now + 6.0);
     filter.Q.value = 1.2;
 
     masterGain.gain.setValueAtTime(0.0001, now);
@@ -508,7 +603,7 @@ const Soundscape = {
 
   playMajorTriadResolve() {
     this.stopSingingBowl(0.32);
-    const triad = [392.0, 493.88, 587.33];
+    const triad = [392.0, 493.88, 587.33]; // G4 - B4 - D5
     triad.forEach((freq, idx) => {
       this.bellNote(freq, 3.0, idx === 0 ? 0.064 : 0.05, idx * 0.075);
     });
@@ -531,13 +626,38 @@ function decodeCapsule(str) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-/* ---------- Utilities, Auto-Fit & Always-Top Scroll Reset ---------- */
+function normalizeCards(rawCards) {
+  if (!Array.isArray(rawCards)) return null;
+  const cleaned = rawCards
+    .map((item) => {
+      if (Array.isArray(item) && item.length >= 3) {
+        return {
+          tag: String(item[0] || "").trim(),
+          title: String(item[1] || "").trim(),
+          body: String(item[2] || "").trim()
+        };
+      }
+      if (item && typeof item === "object") {
+        return {
+          tag: String(item.tag || "").trim(),
+          title: String(item.title || "").trim(),
+          body: String(item.body || "").trim()
+        };
+      }
+      return null;
+    })
+    .filter((c) => c && c.title && c.body);
+
+  return cleaned.length >= 4 ? cleaned.slice(0, 4) : null;
+}
+
+/* ---------- Utilities, Form Reset, Auto-Fit & Always-Top Scroll ---------- */
 let toastTimer = null;
 function showToast(msg) {
   els.toast.textContent = msg;
   els.toast.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => els.toast.classList.remove("is-visible"), 2200);
+  toastTimer = setTimeout(() => els.toast.classList.remove("is-visible"), 2300);
 }
 
 async function copyToClipboard(text) {
@@ -560,6 +680,39 @@ async function copyToClipboard(text) {
   return ok;
 }
 
+function clearFormInputs() {
+  els.situationInput.value = "";
+  els.senderNameInput.value = "";
+  els.recipientNameInput.value = "";
+  els.qaAnswerArea.innerHTML = "";
+  syncPlaceholderVisibility();
+}
+
+function resetSenderFlow() {
+  clearFormInputs();
+  stopAdviceLoop();
+  cancelHold(true);
+
+  state.situation = "";
+  state.scenarioKey = "general";
+  state.senderName = "";
+  state.recipientName = "";
+  state.questions = [];
+  state.qIndex = 0;
+  state.answers = [];
+  state.tips = [];
+  state.tipIndex = 0;
+  state.questionsPromise = null;
+  state.capsule = null;
+  state.shareUrl = "";
+  state.currentEncoded = "";
+  state.isCreatorPreview = false;
+  state.thawed = false;
+
+  els.s2ContinueBtn.disabled = false;
+  syncCreatorPreviewUI(null);
+}
+
 function setTheme(name) {
   document.documentElement.dataset.theme = name;
 }
@@ -570,8 +723,8 @@ function resetScrollPosition(screenEl) {
   document.body.scrollTop = 0;
   if (screenEl) {
     screenEl.scrollTop = 0;
-    const revealScroll = screenEl.querySelector(".reveal-scroll-region");
-    if (revealScroll) revealScroll.scrollTop = 0;
+    const deckScroll = screenEl.querySelector(".deck-scroll-region");
+    if (deckScroll) deckScroll.scrollTop = 0;
   }
 }
 
@@ -650,69 +803,272 @@ function syncPlaceholderVisibility() {
   els.typewriterOverlay.classList.toggle("is-hidden-soft", els.situationInput.value.length > 0);
 }
 
-/* ---------- Scenario Detection & Local Fallback Letter ---------- */
+/* ---------- Scenario Detection & Dynamic Human Fallback Generator ---------- */
 function detectScenario(text) {
   const t = text.toLowerCase();
-  if (/(pet|dog|cat|passed away|died|loss|grief|funeral|lost my|lost their)/.test(t)) return "loss";
-  if (/(apolog|sorry|broke|promise|messed up|forgive|hurt them|let .* down)/.test(t)) return "apology";
+  if (/(pet|dog|cat|puppy|kitten|bird|rabbit|passed away|died|loss|grief|funeral|lost my|lost their)/.test(t)) return "loss";
   if (/(crush|ask .* out|ask out|date|feelings for|confess|like them)/.test(t)) return "crush";
+  if (/(apolog|sorry|broke|promise|messed up|forgive|hurt them|let .* down)/.test(t)) return "apology";
   if (/(thank|grateful|helped|appreciate|mentor|saved me)/.test(t)) return "gratitude";
   return "general";
 }
 
-function craftFallbackMessage(sender, recipient, scenarioKey, answers) {
-  const tinyDetail = answers
-    .filter((a) => a && a.type === "text" && a.value.trim())
-    .map((a) => a.value.trim().replace(/\.$/, ""))[0] || "";
+function lowerFirst(str) {
+  if (!str) return "";
+  if (/^[A-Z][a-z]/.test(str) && !/^(I|I'm|I've|I'll)\b/.test(str)) {
+    return str.charAt(0).toLowerCase() + str.slice(1);
+  }
+  return str;
+}
+
+function extractPetNoun(situation, detail) {
+  const cleanDetail = (detail || "").trim().replace(/[.!?]+$/, "");
+  if (cleanDetail && cleanDetail.split(/\s+/).length <= 2) {
+    return cleanDetail;
+  }
+  const namedMatch = (situation || "").match(/\b(?:dog|cat|puppy|kitten|pet|bird|bunny)\s+([A-Z][a-zA-Z]{1,18})\b/);
+  if (namedMatch) return namedMatch[1];
+  if (/\bdog|puppy\b/i.test(situation)) return "your dog";
+  if (/\bcat|kitten\b/i.test(situation)) return "your cat";
+  return "your companion";
+}
+
+function craftFallbackCards(sender, recipient, scenarioKey, answers, situation = "") {
+  const textAns = (answers || [])
+    .filter((a) => a && a.type === "text" && a.value && a.value.trim())
+    .map((a) => a.value.trim().replace(/[.!?]+$/, ""))[0] || "";
+
+  const mcqs = (answers || [])
+    .filter((a) => a && a.type === "mcq" && a.value && a.value.trim())
+    .map((a) => a.value.trim());
+
+  const ans0 = mcqs[0] || "";
+  const ans1 = mcqs[1] || "";
+  const ans3 = mcqs[3] || "";
 
   if (scenarioKey === "loss") {
-    return [
-      `${recipient}, I'm holding you gently in my thoughts today. You don't need to be strong or reply right now.`,
-      tinyDetail
-        ? `${tinyDetail} was so deeply loved and lucky to have you. Whenever you want quiet company or silence, I'm here.`
-        : `They were so deeply loved and lucky to have you. Whenever you want quiet company or silence, I'm here.`
-    ].join("\n\n");
-  }
+    const companion = extractPetNoun(situation, textAns);
+    const hasMemory = textAns && textAns.split(/\s+/).length > 2;
 
-  if (scenarioKey === "apology") {
+    let offerLine = `Whenever you want to talk, sit in silence, or just ignore your phone, I'm right here.`;
+    if (/meal|chai|food/i.test(ans3)) {
+      offerLine = `Don't worry about replying—I'd love to drop off something warm or chai whenever you feel up to it, even just at the door.`;
+    } else if (/sit quietly/i.test(ans3)) {
+      offerLine = `If the house feels too quiet later, say the word and I'll come sit beside you—we don't even have to talk.`;
+    } else if (/space/i.test(ans1)) {
+      offerLine = `Take all the quiet room you need today—no need to text back until your shoulders feel a little less heavy.`;
+    }
+
+    const memorySentence = hasMemory
+      ? `Thinking about ${lowerFirst(textAns)} says everything about how happy that little life was with you.`
+      : `${companion === "your companion" ? "They" : companion} got to spend every ordinary day feeling safe, warm, and deeply wanted by you.`;
+
     return [
-      `${recipient}, I owe you an honest apology with no excuses. I hurt your trust, and you deserved better from me.`,
-      `${tinyDetail ? `Moving forward, I'm focused on ${tinyDetail.toLowerCase()}. ` : ""}Take all the time and space you need—I care about you too much to rush this.`
-    ].join("\n\n");
+      {
+        tag: `For ${recipient}`,
+        title: "The quiet feels too loud today",
+        body: `${recipient}, losing ${companion} leaves a real, heavy stillness in the middle of an ordinary day. Nobody expects you to hold it together or act fine—the rooms feel emptier because that bond was completely real.`
+      },
+      {
+        tag: "Let It Out",
+        title: "Cry until your chest softens",
+        body: `Please don't swallow your tears or rush past them. Let yourself cry as long as your body needs until that tight ache eases a little—${companion} is resting softly now, warm and completely free of any pain.`
+      },
+      {
+        tag: "Let Go of the Weight",
+        title: "You gave them a good life",
+        body: `If any tiny part of your mind is replaying what-ifs, set that down gently. Nothing lives forever, and this was never your fault. ${memorySentence}`
+      },
+      {
+        tag: "Right Here",
+        title: "Love stays where it lived",
+        body: `“The smallest footsteps leave the warmest marks on a home.” ${offerLine}`
+      }
+    ];
   }
 
   if (scenarioKey === "crush") {
+    const closenessNote = /close friends/i.test(ans0)
+      ? `I value our friendship way too much to play games, so I wanted to just tell you straight.`
+      : /talk often/i.test(ans0)
+      ? `Our conversations have quietly become the easiest part of my day.`
+      : `Even from the moments we've shared so far, something about you really stuck with me.`;
+
+    const drawLine = textAns
+      ? `Honestly, ${lowerFirst(textAns)} is one of those small things about you that makes me smile without trying.`
+      : ans1
+      ? `It's ${lowerFirst(ans1)}—the kind of warmth you notice right away and don't forget.`
+      : `There's something genuinely steady and real about the way you carry yourself.`;
+
+    const ans2 = mcqs[2] || "";
+    const hangoutPhrase = ans2 && !/open/i.test(ans2)
+      ? `maybe ${lowerFirst(ans2)}`
+      : `whatever sounds easy and unhurried to you`;
+
     return [
-      `${recipient}, I wanted to be a little brave and say this simply—time with you has quietly become my favorite part of the week.`,
-      `${tinyDetail ? `I really love ${tinyDetail.toLowerCase()}. ` : ""}Would you let me take you out sometime soon? Zero pressure either way.`
-    ].join("\n\n");
+      {
+        tag: "Honest Note",
+        title: `What caught my attention, ${recipient}`,
+        body: `${closenessNote} ${drawLine}`
+      },
+      {
+        tag: "No Pretending",
+        title: "How easy it feels around you",
+        body: `Being around you doesn't feel loud or forced—it just feels noticeably lighter. You're the person I actually look forward to seeing when a week gets busy.`
+      },
+      {
+        tag: "Worth Saying",
+        title: "Taking a quiet chance",
+        body: `“The best starts are rarely dramatic—they're just two people being honest before the moment passes.”`
+      },
+      {
+        tag: "Zero Pressure",
+        title: "Just one simple question",
+        body: `Would you want to spend a little time together sometime soon—${hangoutPhrase}? Take your time answering, ${recipient}. Whatever feels comfortable to you is genuinely okay with me.`
+      }
+    ];
+  }
+
+  if (scenarioKey === "apology") {
+    const whatLine = ans1
+      ? `When I ${lowerFirst(ans1)}, I let you down—and you shouldn't have had to deal with that from me.`
+      : `I handled things badly and hurt your trust, and I don't want to brush past that.`;
+
+    const repairLine = textAns
+      ? `What I'm holding myself to now is simple: ${lowerFirst(textAns)}.`
+      : ans3
+      ? `Right now, I want to ${lowerFirst(ans3)} instead of asking you to move on quickly.`
+      : `I'd rather earn things back slowly through how I act than ask you to just take my word for it.`;
+
+    return [
+      {
+        tag: "No Excuses",
+        title: `I owe you this straight, ${recipient}`,
+        body: `${whatLine} I'm not writing this to defend myself or slip a "but" into the middle of it—I was wrong, and I'm genuinely sorry.`
+      },
+      {
+        tag: "Your Pace",
+        title: "You don't owe me a quick fix",
+        body: `You're allowed to still feel frustrated or need quiet before we talk. ${repairLine}`
+      },
+      {
+        tag: "Moving Forward",
+        title: "Trust rebuilds in small steps",
+        body: `“A real apology doesn't try to rewrite yesterday—it changes how carefully you show up tomorrow.”`
+      },
+      {
+        tag: "No Rush",
+        title: "Whenever you feel ready",
+        body: `Take whatever space feels right, ${recipient}. When you want to talk—or even if you just want me to listen—I'm here without pushing.`
+      }
+    ];
   }
 
   if (scenarioKey === "gratitude") {
+    const helpLine = ans1
+      ? `The way you ${lowerFirst(ans1)} made a bigger difference than I probably showed in the moment.`
+      : `Showing up the way you did stayed with me long after that day passed.`;
+
+    const detailLine = textAns
+      ? `I really admire ${lowerFirst(textAns)}—it's rare to be around someone like that.`
+      : `People move fast and forget to say thank you properly, and I didn't want to let this slip by.`;
+
+    const gestureLine = /coffee|treat/i.test(ans3)
+      ? `Next time we meet, coffee or a treat is completely on me.`
+      : /catch up/i.test(ans3)
+      ? `Let's catch up properly soon—no rush, just whenever your week slows down.`
+      : `No need to even reply—I just wanted you to open something warm today.`;
+
     return [
-      `${recipient}, I wanted to pause and thank you properly. You showed up when it truly mattered, and it stayed with me.`,
-      `${tinyDetail ? `You are genuinely ${tinyDetail.toLowerCase()}, and ` : ""}I'm so grateful to have you in my corner.`
-    ].join("\n\n");
+      {
+        tag: "Not Forgotten",
+        title: `Thank you properly, ${recipient}`,
+        body: `${helpLine} ${detailLine}`
+      },
+      {
+        tag: "Why It Mattered",
+        title: "Don't shrug this one off",
+        body: `If you're about to say "it was nothing," please don't. Having someone steady like you around genuinely changed how heavy that stretch felt.`
+      },
+      {
+        tag: "Worth Keeping",
+        title: "Kindness lingers",
+        body: `“Quiet generosity rarely makes noise, yet people remember it for years.”`
+      },
+      {
+        tag: "With Warmth",
+        title: "Glad you're in my corner",
+        body: `I'm genuinely grateful to know you, ${recipient}. ${gestureLine}`
+      }
+    ];
   }
 
+  const contextHint = textAns
+    ? `Thinking about ${lowerFirst(textAns)} is part of why I wanted to reach out calmly.`
+    : situation
+    ? `I've been thinking quietly about what's been going on, and I didn't want to leave these words unsaid.`
+    : `I wanted to slow down and leave something honest for you without the noise of a regular text.`;
+
+  const paceNote = /no rush/i.test(ans3)
+    ? `Zero rush to reply—read this whenever you have a quiet minute.`
+    : /talk when free/i.test(ans3)
+    ? `Whenever your week frees up and you feel like talking, I'd really like that.`
+    : `Take a slow breath and carry this little bit of warmth with you today.`;
+
   return [
-    `${recipient}, I've been holding this quietly and wanted to share it gently. You matter a lot to me.`,
-    `${tinyDetail ? `Thinking of ${tinyDetail.toLowerCase()} made me smile. ` : ""}There's no rush to reply—whenever you feel ready to talk, I'm here.`
-  ].join("\n\n");
+    {
+      tag: `For ${recipient}`,
+      title: "Wanted to say this calmly",
+      body: `${recipient}, ${contextHint} ${ans0 ? `Since we're ${lowerFirst(ans0)}, ` : ""}I wanted my words to feel unhurried and real.`
+    },
+    {
+      tag: "Unforced",
+      title: "Room to breathe",
+      body: `You don't need to have everything figured out or respond on a schedule. Sometimes it simply helps knowing someone paused their day because they care about how you're doing.`
+    },
+    {
+      tag: "A Quiet Truth",
+      title: "Small honesty goes far",
+      body: `“A few unhurried, honest words can soften a whole week.”`
+    },
+    {
+      tag: "In Your Corner",
+      title: "No weight attached",
+      body: `${paceNote} I'm right here whenever you want to reach back out, ${recipient}.`
+    }
+  ];
 }
 
-/* ---------- Screen 3: 1-at-a-Time Simple Sliding Questions ---------- */
+function getSignoffLabel(scenarioKey) {
+  if (scenarioKey === "crush") return "With genuine warmth,";
+  if (scenarioKey === "apology") return "Sincerely,";
+  if (scenarioKey === "gratitude") return "With real gratitude,";
+  return "Always in your corner,";
+}
+
+function isQuoteCard(scenarioKey, cardIdx) {
+  if (scenarioKey === "loss") return cardIdx === 3;
+  return cardIdx === 2;
+}
+
+/* ---------- Screen 3: Gentle 1-at-a-Time Sliding Questions ---------- */
 function renderQuestion(direction = "none") {
   const qObj = state.questions[state.qIndex];
   const saved = state.answers[state.qIndex]?.value || "";
+  const isLast = state.qIndex === state.questions.length - 1;
+  const isOptional = Boolean(qObj.optional || qObj.type === "text");
 
   const applyContent = () => {
     els.qaCounter.textContent = `${state.qIndex + 1} of ${state.questions.length}`;
     els.qaQuestionTitle.textContent = qObj.q;
-    els.qaNextBtn.innerHTML =
-      state.qIndex === state.questions.length - 1
-        ? `Finish <span aria-hidden="true">→</span>`
-        : `Next <span aria-hidden="true">→</span>`;
+    els.qaQuestionSub.textContent = isOptional
+      ? "Totally optional—one light detail, or skip right ahead."
+      : "No right answer—just tap what feels closest.";
+
+    els.qaSkipBtn.classList.toggle("is-hidden", !isOptional);
+    els.qaNextBtn.innerHTML = isLast
+      ? `Create space <span aria-hidden="true">→</span>`
+      : `Continue <span aria-hidden="true">→</span>`;
 
     els.qaAnswerArea.innerHTML = "";
 
@@ -743,8 +1099,9 @@ function renderQuestion(direction = "none") {
       const input = document.createElement("input");
       input.type = "text";
       input.className = "soft-input";
-      input.maxLength = 60;
-      input.placeholder = qObj.placeholder || "2–4 words, or leave blank...";
+      input.autocomplete = "off";
+      input.maxLength = 100;
+      input.placeholder = qObj.placeholder || "One short thought, or leave blank...";
       input.value = saved;
       input.addEventListener("input", () => {
         state.answers[state.qIndex] = { q: qObj.q, type: "text", value: input.value };
@@ -758,6 +1115,7 @@ function renderQuestion(direction = "none") {
       els.qaAnswerArea.appendChild(input);
     }
 
+    resetScrollPosition($("screen-3"));
     fitScreenContent($("screen-3"));
   };
 
@@ -783,13 +1141,17 @@ function renderQuestion(direction = "none") {
   }, 210);
 }
 
-function handleQaNext() {
+function handleQaNext(forceSkip = false) {
   const qObj = state.questions[state.qIndex];
   const current = state.answers[state.qIndex]?.value?.trim() || "";
 
-  if (qObj.type === "mcq" && !current) {
-    showToast("Tap the option that fits best.");
+  if (!forceSkip && qObj.type === "mcq" && !current) {
+    showToast("Tap the option that feels closest.");
     return;
+  }
+
+  if (forceSkip) {
+    state.answers[state.qIndex] = { q: qObj.q, type: qObj.type, value: "" };
   }
 
   if (state.qIndex < state.questions.length - 1) {
@@ -800,7 +1162,7 @@ function handleQaNext() {
   }
 }
 
-/* ---------- Screen 4: Grounding Carousel + Live Gemini Letter Generation ---------- */
+/* ---------- Screen 4: Grounding Carousel + Live Gemini 4-Card Generation ---------- */
 function renderAdviceTip(idx) {
   state.tipIndex = idx % state.tips.length;
   const tip = state.tips[state.tipIndex];
@@ -832,7 +1194,6 @@ function startAdviceLoop() {
 
 function stopAdviceLoop() {
   clearInterval(state.tipTimer);
-  clearTimeout(state.linkReadyTimer);
 }
 
 async function openScreen4() {
@@ -844,45 +1205,44 @@ async function openScreen4() {
 
   els.readyTitle.textContent = `A little warmth, ready for ${rn}.`;
   els.craftingText.textContent = `Crafting ${rn}'s space...`;
+  els.s4ShareLabel.textContent = `Share with ${rn}`;
   els.craftingPill.classList.remove("is-hidden");
   els.readyActions.classList.add("is-hidden");
 
   goToScreen("screen-4");
   startAdviceLoop();
 
-  // Wait at least 2.4s so the user sees the calming tips, while Gemini crafts the note
+  // Wait at least 2.4s so the sender reads the calming face-to-face advice while Gemini crafts the 4 cards
   const minDelay = new Promise((r) => setTimeout(r, 2400));
   const aiResult = await callWorker({
-    action: "letter",
+    action: "cards",
     senderName: sn,
     recipientName: rn,
+    scenarioKey: state.scenarioKey,
     situation: state.situation,
     answers: compactAnswers
-  });
+  }, 8500);
   await minDelay;
 
-  const finalMessage =
-    aiResult && typeof aiResult.message === "string" && aiResult.message.trim()
-      ? aiResult.message.trim()
-      : craftFallbackMessage(sn, rn, state.scenarioKey, state.answers);
+  const aiCards = aiResult ? normalizeCards(aiResult.cards) : null;
+  const finalCards = aiCards || craftFallbackCards(sn, rn, state.scenarioKey, state.answers, state.situation);
 
-  const starterChips =
-    aiResult && Array.isArray(aiResult.starterChips) && aiResult.starterChips.length >= 2
-      ? aiResult.starterChips.slice(0, 3)
-      : (SCENARIOS[state.scenarioKey] || SCENARIOS.general).starterChips;
-
+  // Compact tuple array `d` inside #thaw= keeps URLs tidy with zero database
   state.capsule = {
     sn,
     rn,
     k: state.scenarioKey,
-    s: state.situation,
-    m: finalMessage,
-    c: starterChips
+    d: finalCards.map((c) => [c.tag, c.title, c.body])
   };
 
   const encoded = encodeCapsule(state.capsule);
   const baseUrl = window.location.href.split("#")[0];
+  state.currentEncoded = encoded;
   state.shareUrl = `${baseUrl}#thaw=${encoded}`;
+  state.isCreatorPreview = true;
+
+  // Remember in localStorage that this device created this capsule
+  markCapsuleAsCreated(encoded);
 
   if (state.screenId === "screen-4") {
     els.craftingPill.classList.add("is-hidden");
@@ -892,7 +1252,7 @@ async function openScreen4() {
 }
 
 /* =====================================================================
-   SCREEN 5: ORGANIC HEARTH FLAME (40% -> 100% SOFT GOLDEN BLOOM)
+   SCREEN 5: 72vmin ORGANIC HEARTH FLAME (rAF 0.22 -> 1.18 -> 2.8 BLOOM)
    ===================================================================== */
 function positionFlameBehindButton() {
   const rect = els.holdRingBtn.getBoundingClientRect();
@@ -903,9 +1263,9 @@ function positionFlameBehindButton() {
 }
 
 function resetFlameField(animated = false) {
-  els.flameField.classList.remove("is-blooming");
+  els.flameField.classList.remove("is-holding", "is-blooming");
   els.flameField.classList.toggle("is-resetting", animated);
-  els.flameField.style.transform = "translate3d(-50%, -50%, 0) scale(0.2)";
+  els.flameField.style.transform = "translate3d(-50%, -50%, 0) scale(0.22)";
   els.flameField.style.opacity = "0";
 }
 
@@ -918,11 +1278,15 @@ function crossfadeSanctuaryCue(nextText) {
   }, 160);
 }
 
-function openSanctuary(capsule) {
+function openSanctuary(capsule, encodedHash = "") {
+  const encoded = encodedHash || encodeCapsule(capsule);
+  const baseUrl = window.location.href.split("#")[0];
+
   state.capsule = capsule;
+  state.currentEncoded = encoded;
+  state.shareUrl = `${baseUrl}#thaw=${encoded}`;
+  state.isCreatorPreview = isCreatorOfCapsule(encoded);
   state.thawed = false;
-  state.chatInitialized = false;
-  state.chatHistory = [];
   state.lastCuePhase = -1;
 
   setTheme("winter");
@@ -933,6 +1297,7 @@ function openSanctuary(capsule) {
   setRingProgress(0);
   els.holdLabel.innerHTML = "Press &amp; hold<br/>for 6s";
   els.sanctuaryCue.textContent = "Hold steady to let the warmth in.";
+  syncCreatorPreviewUI(capsule);
 
   goToScreen("screen-5");
   requestAnimationFrame(positionFlameBehindButton);
@@ -950,6 +1315,11 @@ function startHold(e) {
 
   positionFlameBehindButton();
   els.flameField.classList.remove("is-resetting", "is-blooming");
+  els.flameField.classList.add("is-holding");
+
+  // Immediate tactile warmth spark on frame 0
+  els.flameField.style.transform = "translate3d(-50%, -50%, 0) scale(0.22)";
+  els.flameField.style.opacity = "0.12";
 
   state.isHolding = true;
   state.holdStart = performance.now();
@@ -964,15 +1334,17 @@ function startHold(e) {
 function tickHold() {
   if (!state.isHolding) return;
   const elapsed = performance.now() - state.holdStart;
-  const progress = Math.min(1, elapsed / HOLD_MS);
+  const p = Math.min(1, elapsed / HOLD_MS);
   const remaining = Math.max(0, (HOLD_MS - elapsed) / 1000);
 
-  setRingProgress(progress);
+  setRingProgress(p);
   els.holdLabel.innerHTML = `${remaining.toFixed(1)}s<span class="hold-sub-cue">breathing</span>`;
 
-  const flameScale = 0.2 + progress * 0.8;
-  const flameRiseY = -50 - progress * 4;
-  const flameOpacity = Math.min(0.85, progress * 0.85);
+  // Smooth rAF interpolation: 0.0s (scale 0.22, opacity 0.12) -> 5.95s (scale 1.18, opacity 0.78)
+  const buildP = Math.min(1, elapsed / 5950);
+  const flameScale = 0.22 + buildP * (1.18 - 0.22);
+  const flameOpacity = 0.12 + buildP * (0.78 - 0.12);
+  const flameRiseY = -50 - buildP * 4.5;
   els.flameField.style.transform = `translate3d(-50%, ${flameRiseY.toFixed(2)}%, 0) scale(${flameScale.toFixed(4)})`;
   els.flameField.style.opacity = flameOpacity.toFixed(3);
 
@@ -987,7 +1359,7 @@ function tickHold() {
     crossfadeSanctuaryCue(cues[cuePhase]);
   }
 
-  if (progress >= 1) {
+  if (p >= 1) {
     completeHold();
     return;
   }
@@ -1025,6 +1397,9 @@ function completeHold() {
   setRingProgress(1);
   els.holdLabel.textContent = "Warm";
 
+  // Release rAF lock & trigger full 100% surge (scale 2.8, opacity 1) + 0.75s golden veil
+  els.flameField.classList.remove("is-holding");
+  void els.flameField.offsetWidth;
   els.flameField.classList.add("is-blooming");
   Soundscape.playMajorTriadResolve();
 
@@ -1034,8 +1409,8 @@ function completeHold() {
 
   setTimeout(() => {
     setTheme("sunset");
-    populateSunsetReveal(state.capsule);
-    goToScreen("screen-6a");
+    populateSunsetDeck(state.capsule);
+    goToScreen("screen-6");
     resetFlameField(false);
   }, 300);
 
@@ -1045,23 +1420,83 @@ function completeHold() {
 }
 
 /* =====================================================================
-   SCREEN 6A: SUNSET KEEPSAKE + CANVAS PNG DOWNLOAD
+   SCREEN 6: SCROLLABLE 4-CARD SUNSET DECK + MULTI-CARD PNG EXPORT
    ===================================================================== */
-function populateSunsetReveal(capsule) {
-  els.revealFrom.textContent = `FROM ${capsule.sn.toUpperCase()}, WITH CARE`;
-  els.revealSignoffName.textContent = capsule.sn;
-  els.revealChatInput.value = "";
+function getCapsuleCards(capsule) {
+  const fromData = normalizeCards(capsule.d || capsule.cards);
+  if (fromData) return fromData;
+  return craftFallbackCards(capsule.sn, capsule.rn, capsule.k || "general", [], capsule.s || "");
+}
 
-  els.revealBody.innerHTML = "";
-  const paragraphs = (capsule.m || "").split(/\n\n+/).filter(Boolean);
-  paragraphs.forEach((para) => {
-    const p = document.createElement("p");
-    p.textContent = para;
-    els.revealBody.appendChild(p);
+function populateSunsetDeck(capsule) {
+  const cards = getCapsuleCards(capsule);
+  const scenarioKey = capsule.k || "general";
+
+  els.revealFrom.textContent = `FROM ${capsule.sn.toUpperCase()}, WITH CARE`;
+  syncCreatorPreviewUI(capsule);
+  els.cardDeck.innerHTML = "";
+
+  cards.forEach((card, idx) => {
+    const quoteStyle = isQuoteCard(scenarioKey, idx);
+    const article = document.createElement("article");
+    article.className = `warm-card stagger${idx === 0 ? " warm-card--lead" : ""}${quoteStyle ? " warm-card--quote" : ""}`;
+    article.style.setProperty("--i", String(idx + 1));
+
+    const meta = document.createElement("div");
+    meta.className = "warm-card__meta";
+
+    const tagEl = document.createElement("span");
+    tagEl.className = "warm-card__tag";
+    tagEl.textContent = card.tag;
+
+    const stepEl = document.createElement("span");
+    stepEl.className = "warm-card__step";
+    stepEl.textContent = idx === cards.length - 1 ? "✦" : `0${idx + 1}`;
+
+    meta.appendChild(tagEl);
+    meta.appendChild(stepEl);
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "warm-card__title";
+    titleEl.textContent = card.title;
+
+    article.appendChild(meta);
+    article.appendChild(titleEl);
+
+    if (quoteStyle) {
+      const quoteEl = document.createElement("blockquote");
+      quoteEl.className = "warm-card__quote-block";
+      quoteEl.textContent = card.body;
+      article.appendChild(quoteEl);
+    } else {
+      const bodyEl = document.createElement("p");
+      bodyEl.className = "warm-card__body";
+      bodyEl.textContent = card.body;
+      article.appendChild(bodyEl);
+    }
+
+    if (idx === cards.length - 1) {
+      const sig = document.createElement("div");
+      sig.className = "warm-card__signature";
+
+      const sigLabel = document.createElement("span");
+      sigLabel.className = "signature-label";
+      sigLabel.textContent = getSignoffLabel(scenarioKey);
+
+      const sigName = document.createElement("span");
+      sigName.className = "signature-name";
+      sigName.textContent = capsule.sn;
+
+      sig.appendChild(sigLabel);
+      sig.appendChild(sigName);
+      article.appendChild(sig);
+    }
+
+    els.cardDeck.appendChild(article);
   });
 
   els.affirmationPills.forEach((pill) => pill.classList.remove("is-warmed"));
-  els.revealScrollRegion.scrollTop = 0;
+  els.deckScrollRegion.scrollTop = 0;
 }
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -1078,30 +1513,28 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function wrapCanvasText(ctx, text, maxWidth) {
-  const paragraphs = text.split(/\n\n+/);
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const words = String(text || "").trim().split(/\s+/);
   const lines = [];
-  paragraphs.forEach((para, pIdx) => {
-    const words = para.split(/\s+/);
-    let current = "";
-    words.forEach((word) => {
-      const test = current ? `${current} ${word}` : word;
-      if (ctx.measureText(test).width > maxWidth && current) {
-        lines.push(current);
-        current = word;
-      } else {
-        current = test;
-      }
-    });
-    if (current) lines.push(current);
-    if (pIdx < paragraphs.length - 1) lines.push("");
+  let current = "";
+  words.forEach((word) => {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
   });
+  if (current) lines.push(current);
   return lines;
 }
 
 function downloadSunsetKeepsake() {
   if (!state.capsule) return;
-  const { sn, rn, m } = state.capsule;
+  const { sn, rn, k } = state.capsule;
+  const cards = getCapsuleCards(state.capsule);
+  const scenarioKey = k || "general";
 
   const canvas = document.createElement("canvas");
   const W = 1080;
@@ -1111,73 +1544,157 @@ function downloadSunsetKeepsake() {
   const ctx = canvas.getContext("2d");
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#FFF9F3");
+  bg.addColorStop(0, "#FFF8F1");
   bg.addColorStop(0.55, "#FFEDD5");
   bg.addColorStop(1, "#FED7AA");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  const glow = ctx.createRadialGradient(240, 240, 40, 240, 240, 500);
-  glow.addColorStop(0, "rgba(251, 146, 60, 0.24)");
-  glow.addColorStop(1, "rgba(251, 146, 60, 0)");
-  ctx.fillStyle = glow;
+  const glowA = ctx.createRadialGradient(220, 200, 30, 220, 200, 480);
+  glowA.addColorStop(0, "rgba(251, 146, 60, 0.22)");
+  glowA.addColorStop(1, "rgba(251, 146, 60, 0)");
+  ctx.fillStyle = glowA;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#292524";
-  ctx.font = "500 44px -apple-system, BlinkMacSystemFont, sans-serif";
+  const glowB = ctx.createRadialGradient(860, 1120, 40, 860, 1120, 460);
+  glowB.addColorStop(0, "rgba(249, 115, 22, 0.18)");
+  glowB.addColorStop(1, "rgba(249, 115, 22, 0)");
+  ctx.fillStyle = glowB;
+  ctx.fillRect(0, 0, W, H);
+
   ctx.textAlign = "center";
-  ctx.fillText("A little warmth, just for you.", W / 2, 196);
-
-  const cardX = 88, cardY = 256, cardW = W - 176, cardH = 920;
-
-  ctx.save();
-  ctx.shadowColor = "rgba(180, 83, 9, 0.12)";
-  ctx.shadowBlur = 44;
-  ctx.shadowOffsetY = 18;
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
-  ctx.fillStyle = "rgba(255, 254, 252, 0.94)";
-  ctx.fill();
-  ctx.restore();
-
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(255, 241, 226, 0.98)";
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
-  ctx.stroke();
-
-  const barGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY);
-  barGrad.addColorStop(0, "rgba(253, 186, 116, 0.2)");
-  barGrad.addColorStop(0.5, "#F97316");
-  barGrad.addColorStop(1, "rgba(253, 186, 116, 0.2)");
-  ctx.fillStyle = barGrad;
-  ctx.fillRect(cardX + 38, cardY, cardW - 76, 5);
-
-  ctx.textAlign = "left";
   ctx.fillStyle = "#C2410C";
-  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`FROM ${sn.toUpperCase()}, WITH CARE`, cardX + 68, cardY + 84);
+  ctx.font = "600 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`FROM ${sn.toUpperCase()} TO ${rn.toUpperCase()}  ·  WITH CARE`, W / 2, 74);
 
   ctx.fillStyle = "#292524";
-  ctx.font = "400 33px -apple-system, BlinkMacSystemFont, sans-serif";
-  const lines = wrapCanvasText(ctx, m, cardW - 136);
-  let y = cardY + 162;
-  lines.slice(0, 12).forEach((line) => {
-    if (line === "") y += 28;
-    else { ctx.fillText(line, cardX + 68, y); y += 54; }
+  ctx.font = "500 38px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("A little warmth, just for you.", W / 2, 124);
+
+  const cardX = 72;
+  const cardW = W - 144;
+  const textMaxW = cardW - 88;
+  const areaTop = 160;
+  const areaBottom = 1268;
+  const maxStackH = areaBottom - areaTop;
+
+  const scales = [
+    { bodySize: 22, lineH: 31, titleSize: 24, tagSize: 15, padY: 24, gap: 18, sigH: 52 },
+    { bodySize: 20, lineH: 28, titleSize: 22, tagSize: 14, padY: 20, gap: 16, sigH: 48 },
+    { bodySize: 18, lineH: 25, titleSize: 20, tagSize: 13.5, padY: 17, gap: 14, sigH: 44 }
+  ];
+
+  let chosen = scales[scales.length - 1];
+  let measured = [];
+
+  for (const cfg of scales) {
+    let totalH = 0;
+    const list = cards.map((card, idx) => {
+      const quoteStyle = isQuoteCard(scenarioKey, idx);
+      ctx.font = quoteStyle
+        ? `italic 400 ${cfg.bodySize}px Georgia, serif`
+        : `400 ${cfg.bodySize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+
+      const lines = wrapCanvasLines(ctx, card.body, quoteStyle ? textMaxW - 22 : textMaxW).slice(0, 5);
+      const isLast = idx === cards.length - 1;
+      const h =
+        cfg.padY * 2 +
+        cfg.tagSize +
+        10 +
+        cfg.titleSize +
+        14 +
+        lines.length * cfg.lineH +
+        (isLast ? cfg.sigH : 0);
+
+      totalH += h + (idx > 0 ? cfg.gap : 0);
+      return { card, idx, quoteStyle, lines, h, isLast };
+    });
+
+    chosen = cfg;
+    measured = list;
+    if (totalH <= maxStackH) break;
+  }
+
+  const stackH = measured.reduce((sum, item, i) => sum + item.h + (i > 0 ? chosen.gap : 0), 0);
+  let curY = areaTop + Math.max(0, (maxStackH - stackH) / 2);
+
+  measured.forEach(({ card, idx, quoteStyle, lines, h, isLast }) => {
+    ctx.save();
+    ctx.shadowColor = "rgba(180, 83, 9, 0.09)";
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    drawRoundedRect(ctx, cardX, curY, cardW, h, 26);
+    ctx.fillStyle = quoteStyle ? "rgba(255, 250, 243, 0.95)" : "rgba(255, 254, 252, 0.93)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "rgba(255, 240, 222, 0.98)";
+    drawRoundedRect(ctx, cardX, curY, cardW, h, 26);
+    ctx.stroke();
+
+    if (idx === 0) {
+      const bar = ctx.createLinearGradient(cardX, curY, cardX + cardW, curY);
+      bar.addColorStop(0, "rgba(253, 186, 116, 0.2)");
+      bar.addColorStop(0.5, "#F97316");
+      bar.addColorStop(1, "rgba(253, 186, 116, 0.2)");
+      ctx.fillStyle = bar;
+      ctx.fillRect(cardX + 26, curY, cardW - 52, 4);
+    }
+
+    const innerX = cardX + 44;
+    let ty = curY + chosen.padY + chosen.tagSize;
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#C2410C";
+    ctx.font = `600 ${chosen.tagSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.fillText(card.tag.toUpperCase(), innerX, ty);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#D97706";
+    ctx.fillText(isLast ? "✦" : `0${idx + 1}`, cardX + cardW - 44, ty);
+
+    ty += 10 + chosen.titleSize;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#292524";
+    ctx.font = `600 ${chosen.titleSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.fillText(card.title, innerX, ty);
+
+    const bodyStartY = ty + 14 + chosen.bodySize;
+    if (quoteStyle) {
+      ctx.fillStyle = "rgba(249, 115, 22, 0.48)";
+      ctx.fillRect(innerX, ty + 16, 4, lines.length * chosen.lineH - 4);
+      ctx.fillStyle = "#44403C";
+      ctx.font = `italic 400 ${chosen.bodySize}px Georgia, serif`;
+      lines.forEach((line, li) => {
+        ctx.fillText(line, innerX + 20, bodyStartY + li * chosen.lineH);
+      });
+    } else {
+      ctx.fillStyle = "#292524";
+      ctx.font = `400 ${chosen.bodySize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      lines.forEach((line, li) => {
+        ctx.fillText(line, innerX, bodyStartY + li * chosen.lineH);
+      });
+    }
+
+    if (isLast) {
+      const sigY = curY + h - chosen.padY - 4;
+      ctx.fillStyle = "#78716C";
+      ctx.font = `400 16px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(getSignoffLabel(scenarioKey), innerX, sigY - 22);
+
+      ctx.fillStyle = "#9A3412";
+      ctx.font = `italic 500 26px Georgia, serif`;
+      ctx.fillText(sn, innerX, sigY + 6);
+    }
+
+    curY += h + chosen.gap;
   });
 
-  const sigY = cardY + cardH - 124;
-  ctx.fillStyle = "#78716C";
-  ctx.font = "400 25px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Always in your corner,", cardX + 68, sigY);
-
-  ctx.fillStyle = "#9A3412";
-  ctx.font = "italic 500 44px Georgia, serif";
-  ctx.fillText(sn, cardX + 68, sigY + 54);
-
   ctx.textAlign = "center";
   ctx.fillStyle = "#78716C";
-  ctx.font = "500 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("✦ thaw.", W / 2, H - 72);
+  ctx.font = "500 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("✦ thaw.", W / 2, H - 36);
 
   const safeName = (rn || "keepsake").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const link = document.createElement("a");
@@ -1190,183 +1707,41 @@ function downloadSunsetKeepsake() {
   showToast("Keepsake saved");
 }
 
-/* =====================================================================
-   SCREEN 6B: LIVE GEMINI AI COMPANION + AUTOMATIC LOCAL FALLBACK
-   ===================================================================== */
-function checkCrisis(text) {
-  const re = /\b(suicide|kill myself|end my life|want to die|self[- ]?harm|hurt myself|no reason to live|can't go on)\b/i;
-  if (re.test(text)) {
-    els.crisisBanner.classList.remove("is-hidden");
-  }
-}
-
-function appendBubble(text, role) {
-  const row = document.createElement("div");
-  row.className = `bubble-row bubble-row--${role}`;
-
-  const bubble = document.createElement("div");
-  bubble.className = `bubble bubble--${role}`;
-  bubble.textContent = text;
-
-  row.appendChild(bubble);
-  els.chatThread.appendChild(row);
-  els.chatThread.scrollTop = els.chatThread.scrollHeight;
-  return row;
-}
-
-function appendTypingIndicator() {
-  const row = document.createElement("div");
-  row.className = "bubble-row bubble-row--ai";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble bubble--ai";
-  bubble.innerHTML = `
-    <div class="typing-dots" aria-label="Companion is typing">
-      <span class="typing-dot"></span>
-      <span class="typing-dot"></span>
-      <span class="typing-dot"></span>
-    </div>
-  `;
-
-  row.appendChild(bubble);
-  els.chatThread.appendChild(row);
-  els.chatThread.scrollTop = els.chatThread.scrollHeight;
-  return row;
-}
-
-function renderStarterChips(capsule) {
-  const chips =
-    Array.isArray(capsule.c) && capsule.c.length
-      ? capsule.c
-      : (SCENARIOS[capsule.k] || SCENARIOS.general).starterChips;
-
-  els.chatChips.innerHTML = "";
-  chips.forEach((label) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chat-chip";
-    btn.textContent = label;
-    btn.addEventListener("click", () => handleSendChat(label, false));
-    els.chatChips.appendChild(btn);
-  });
-}
-
-function buildCompanionWelcome(capsule) {
-  const { sn, rn, k } = capsule;
-  if (k === "loss") {
-    return `Hi ${rn}. I'm so sorry for what you're carrying. Everything here stays private—no pressure to reply to ${sn} until you're ready.`;
-  }
-  if (k === "apology") {
-    return `Hi ${rn}. Receiving an apology from ${sn} can bring mixed feelings. Everything here stays private—I can help you sort your thoughts or set a boundary.`;
-  }
-  if (k === "crush") {
-    return `Hi ${rn}. That took real warmth from ${sn}. Take a slow breath—everything here stays private, whether you want to craft a yes or a gentle no.`;
-  }
-  return `Hi ${rn}. Everything we share here stays completely private on your screen. I already have the context from ${sn}'s note whenever you're ready.`;
-}
-
-function buildFallbackReply(userMsg, capsule) {
-  const t = userMsg.toLowerCase();
-  const { sn, rn, k } = capsule;
-
-  if (/(down gently|let them down|gentle no|not interested|friends)/.test(t)) {
-    return `Here is a warm, kind reply for ${sn}:\n\n"Thank you for being so open and thoughtful. I genuinely appreciate you, though I see us best as friends."`;
-  }
-  if (/(space|time|boundary|not ready|pause|later)/.test(t)) {
-    return `It's completely okay to go slowly, ${rn}. You could send ${sn}:\n\n"Thank you for sharing this with me. I need a little quiet time to sit with it, and I'll reach back out soon."`;
-  }
-  if (/(reply|respond|write|draft|follow-up|yes)/.test(t)) {
-    if (k === "crush") {
-      return `Two natural ways to reply to ${sn}:\n\n• Warm yes: "This genuinely made my week. I'd really love that—when are you free?"\n• Easygoing: "You made me smile so much reading this. Let's grab coffee soon."`;
-    }
-    if (k === "apology") {
-      return `Two calm replies for ${sn}:\n\n• Open: "Thank you for owning this honestly. Let's talk calmly tomorrow."\n• Unhurried: "I appreciate you saying this. I still need a day to process before we talk."`;
-    }
-    return `Two simple replies for ${sn}:\n\n• Warm: "Reading this really meant a lot to me. Thank you."\n• Short: "Thank you for being so thoughtful—I really appreciate you."`;
-  }
-  if (/(vent|feel|sad|hurt|cry|confused|nervous|overwhelm)/.test(t)) {
-    return `Take your time, ${rn}. You don't need to filter anything here. What part of ${sn}'s note landed heaviest for you?`;
-  }
-  return `I'm here with you, ${rn}. You don't have to rush into the perfect reply—tell me if you want to vent freely, set a boundary, or see two short reply ideas.`;
-}
-
-function ensureChatInitialized() {
-  if (state.chatInitialized) return;
-  state.chatInitialized = true;
-  state.chatHistory = [];
-  els.chatThread.innerHTML = "";
-  els.crisisBanner.classList.add("is-hidden");
-  renderStarterChips(state.capsule);
-  const welcome = buildCompanionWelcome(state.capsule);
-  appendBubble(welcome, "ai");
-  state.chatHistory.push({ role: "assistant", text: welcome });
-}
-
-async function handleSendChat(rawText, fromRevealScreen = false) {
-  const msg = rawText.trim();
-  if (!msg) return;
-
-  ensureChatInitialized();
-  if (fromRevealScreen) {
-    goToScreen("screen-6b");
-  }
-
-  checkCrisis(msg);
-  appendBubble(msg, "user");
-  state.chatHistory.push({ role: "user", text: msg });
-  els.revealChatInput.value = "";
-  els.chatPageInput.value = "";
-
-  const typingRow = appendTypingIndicator();
-
-  const aiResult = await callWorker({
-    action: "chat",
-    senderName: state.capsule.sn,
-    recipientName: state.capsule.rn,
-    situation: state.capsule.s || "",
-    letter: state.capsule.m || "",
-    userMessage: msg,
-    history: state.chatHistory
-  });
-
-  const reply =
-    aiResult && typeof aiResult.reply === "string" && aiResult.reply.trim()
-      ? aiResult.reply.trim()
-      : buildFallbackReply(msg, state.capsule);
-
-  typingRow.remove();
-  appendBubble(reply, "ai");
-  state.chatHistory.push({ role: "assistant", text: reply });
-}
-
 /* ---------- Hash Routing (#thaw=... Opens Directly in Screen 5) ---------- */
 function checkUrlHash() {
   const hash = window.location.hash || "";
   if (hash.startsWith("#thaw=")) {
+    const encoded = hash.slice(6);
     try {
-      const capsule = decodeCapsule(hash.slice(6));
-      if (capsule && capsule.m && capsule.sn && capsule.rn) {
-        openSanctuary(capsule);
+      const capsule = decodeCapsule(encoded);
+      if (capsule && capsule.sn && capsule.rn && (capsule.d || capsule.cards || capsule.m)) {
+        clearFormInputs();
+        openSanctuary(capsule, encoded);
         return;
       }
     } catch (_) {
       showToast("Link looks incomplete—starting fresh.");
     }
   }
+  resetSenderFlow();
+  setTheme("winter");
+  resetFlameField(false);
+  goToScreen("screen-1");
+}
+
+function returnToStart() {
+  if (window.location.hash.startsWith("#thaw=")) {
+    history.replaceState(null, "", window.location.href.split("#")[0]);
+  }
+  resetSenderFlow();
   setTheme("winter");
   resetFlameField(false);
   goToScreen("screen-1");
 }
 
 /* ---------- Event Wiring ---------- */
-els.brandBtn.addEventListener("click", () => {
-  if (window.location.hash.startsWith("#thaw=")) {
-    history.replaceState(null, "", window.location.href.split("#")[0]);
-  }
-  setTheme("winter");
-  resetFlameField(false);
-  goToScreen("screen-1");
-});
+els.brandBtn.addEventListener("click", returnToStart);
+els.sendOwnBtn.addEventListener("click", returnToStart);
 
 els.situationInput.addEventListener("input", syncPlaceholderVisibility);
 els.situationInput.addEventListener("keydown", (e) => {
@@ -1391,8 +1766,8 @@ els.s1ContinueBtn.addEventListener("click", () => {
   state.qIndex = 0;
   state.answers = [];
 
-  // Pre-fetch ultra-simple AI questions in the background while user enters names
-  state.questionsPromise = callWorker({ action: "questions", situation: val }, 4500);
+  // Pre-fetch gentle AI questions in the background while user enters names
+  state.questionsPromise = callWorker({ action: "questions", situation: val }, 4800);
 
   goToScreen("screen-2");
 });
@@ -1411,7 +1786,7 @@ els.s2ContinueBtn.addEventListener("click", async () => {
   state.senderName = sn;
   state.recipientName = rn;
 
-  // Apply AI-generated simple questions if ready (otherwise use instant local fallback)
+  // Apply AI-generated gentle questions if ready (otherwise use instant local fallback)
   if (state.questionsPromise) {
     els.s2ContinueBtn.disabled = true;
     const aiData = await state.questionsPromise;
@@ -1440,7 +1815,8 @@ els.s3BackBtn.addEventListener("click", () => {
   }
 });
 
-els.qaNextBtn.addEventListener("click", handleQaNext);
+els.qaSkipBtn.addEventListener("click", () => handleQaNext(true));
+els.qaNextBtn.addEventListener("click", () => handleQaNext(false));
 
 els.s4BackBtn.addEventListener("click", () => {
   goToScreen("screen-3");
@@ -1458,16 +1834,20 @@ els.adviceDots.forEach((dot) => {
   });
 });
 
-els.copyLinkPill.addEventListener("click", async () => {
-  const ok = await copyToClipboard(state.shareUrl);
-  showToast(ok ? "Custom link copied" : "Tap Preview to open their space");
-});
+els.s4ShareBtn.addEventListener("click", shareCurrentCapsule);
+els.copyLinkPill.addEventListener("click", copyCurrentLinkOnly);
 
 els.previewSpaceBtn.addEventListener("click", () => {
-  const encoded = encodeCapsule(state.capsule);
+  const encoded = state.currentEncoded || encodeCapsule(state.capsule);
+  markCapsuleAsCreated(encoded);
   history.replaceState(null, "", `#thaw=${encoded}`);
-  openSanctuary(state.capsule);
+  openSanctuary(state.capsule, encoded);
 });
+
+els.s5ShareBtn.addEventListener("click", shareCurrentCapsule);
+els.s6ShareBtn.addEventListener("click", shareCurrentCapsule);
+els.s6BottomShareBtn.addEventListener("click", shareCurrentCapsule);
+els.s6CopyBtn.addEventListener("click", copyCurrentLinkOnly);
 
 els.holdRingBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 els.holdRingBtn.addEventListener("pointerdown", (e) => {
@@ -1492,25 +1872,28 @@ els.affirmationPills.forEach((pill) => {
 
 els.saveKeepsakeBtn.addEventListener("click", downloadSunsetKeepsake);
 
-els.revealChatForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  handleSendChat(els.revealChatInput.value, true);
-});
-
-els.chatPageForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  handleSendChat(els.chatPageInput.value, false);
-});
-
-els.backToMessageBtn.addEventListener("click", () => goToScreen("screen-6a"));
-els.closeCrisisBtn.addEventListener("click", () => els.crisisBanner.classList.add("is-hidden"));
-
 window.addEventListener("hashchange", checkUrlHash);
+
+// Guard against browser bfcache / soft-refresh restoring old input text
+window.addEventListener("pageshow", () => {
+  if (!window.location.hash.startsWith("#thaw=")) {
+    resetSenderFlow();
+    setTheme("winter");
+    resetFlameField(false);
+    goToScreen("screen-1");
+  }
+});
+
 window.addEventListener("resize", () => {
   fitScreenContent($(state.screenId));
   if (state.screenId === "screen-5") positionFlameBehindButton();
 });
 
-// Boot
+// Boot cleanly with empty fields (including a post-load clear for Chrome autofill restoration)
 startTypewriter();
 checkUrlHash();
+setTimeout(() => {
+  if (state.screenId === "screen-1" && !state.situation) {
+    clearFormInputs();
+  }
+}, 60);

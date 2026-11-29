@@ -74,6 +74,7 @@
                 class="entry-textarea"
                 rows="3"
                 maxlength="280"
+                autocomplete="off"
                 aria-label="What do you want to say?"
               ></textarea>
             </div>
@@ -103,7 +104,7 @@
             <div class="field-stack">
               <label class="field">
                 <span class="field__label">Your name</span>
-                <input type="text" id="senderNameInput" class="soft-input" placeholder="e.g. Aryan" maxlength="28" autocomplete="given-name" />
+                <input type="text" id="senderNameInput" class="soft-input" placeholder="e.g. Aryan" maxlength="28" autocomplete="off" />
               </label>
 
               <label class="field">
@@ -121,25 +122,26 @@
         </div>
       </section>
 
-      <!-- ==================== SCREEN 3: ADAPTIVE QUESTIONS ==================== -->
+      <!-- ==================== SCREEN 3: GENTLE QUESTIONS ==================== -->
       <section class="screen" id="screen-3" data-step="2">
         <div class="flow-wrap">
           <div class="step-meta stagger" style="--i:0">
             <button type="button" class="back-link" id="s3BackBtn">‹ Back</button>
-            <span class="step-count" id="qaCounter">1 of 6</span>
+            <span class="step-count" id="qaCounter">1 of 5</span>
           </div>
 
           <div class="glass-card qa-card stagger" style="--i:1">
             <div class="qa-slide-body" id="qaSlideBody">
               <h2 class="card-title" id="qaQuestionTitle">How close are you two right now?</h2>
-              <p class="card-sub">No right answer—just what feels true.</p>
+              <p class="card-sub" id="qaQuestionSub">No right answer—just tap what feels closest.</p>
 
               <div class="qa-answer-area" id="qaAnswerArea"></div>
             </div>
 
-            <div class="card-actions-right">
+            <div class="card-actions-between">
+              <button type="button" class="skip-link is-hidden" id="qaSkipBtn">Skip</button>
               <button type="button" class="pill-btn pill-btn--dark" id="qaNextBtn">
-                Next <span aria-hidden="true">→</span>
+                Continue <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
@@ -182,14 +184,24 @@
             </div>
 
             <div class="ready-actions is-hidden" id="readyActions">
+              <button type="button" class="pill-btn pill-btn--dark share-primary-btn" id="s4ShareBtn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+                <span id="s4ShareLabel">Share with Maya</span>
+              </button>
+
               <button type="button" class="link-ready-pill" id="copyLinkPill">
                 <span class="ready-dot" aria-hidden="true"></span>
-                <span>Link ready</span>
+                <span>Copy link</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="11" height="11" rx="2"/>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
               </button>
+
               <button type="button" class="preview-link-btn" id="previewSpaceBtn">
                 Preview their space <span aria-hidden="true">→</span>
               </button>
@@ -238,100 +250,85 @@
           <p class="sanctuary-cue stagger" style="--i:3" id="sanctuaryCue">
             Hold steady to let the warmth in.
           </p>
+
+          <!-- Visible ONLY to the creator (detected via localStorage) -->
+          <div class="creator-preview-dock is-hidden stagger" style="--i:4" id="s5CreatorDock">
+            <span class="creator-preview-badge">Your preview</span>
+            <button type="button" class="creator-share-pill" id="s5ShareBtn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                <polyline points="16 6 12 2 8 6"/>
+                <line x1="12" y1="2" x2="12" y2="15"/>
+              </svg>
+              <span id="s5ShareLabel">Share with Maya</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== SCREEN 6A: SUNSET KEEPSAKE REVEAL ==================== -->
-      <section class="screen" id="screen-6a" data-step="5">
-        <div class="reveal-layout">
-          <div class="reveal-scroll-region" id="revealScrollRegion">
-            <div class="reveal-top stagger" style="--i:0">
+      <!-- ==================== SCREEN 6: SUNSET 4-CARD KEEPSAKE DECK ==================== -->
+      <section class="screen" id="screen-6" data-step="5">
+        <div class="deck-scroll-region" id="deckScrollRegion">
+          <div class="deck-inner">
+            <header class="reveal-top stagger" style="--i:0">
+              <span class="reveal-from-pill" id="revealFrom">FROM ARYAN, WITH CARE</span>
               <h2 class="reveal-heading">A little warmth, just for you.</h2>
+            </header>
+
+            <!-- Creator-Only Share Bar (Hidden for Recipients, Shown if Created on This Device) -->
+            <div class="creator-share-bar is-hidden stagger" style="--i:0" id="s6CreatorBar">
+              <div class="creator-share-bar__copy">
+                <span class="creator-share-bar__label" id="s6CreatorLabel">Previewing what Maya will see</span>
+                <span class="creator-share-bar__sub">Share sends a warm note with your link.</span>
+              </div>
+              <div class="creator-share-bar__actions">
+                <button type="button" class="creator-share-btn" id="s6ShareBtn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                    <polyline points="16 6 12 2 8 6"/>
+                    <line x1="12" y1="2" x2="12" y2="15"/>
+                  </svg>
+                  <span id="s6ShareLabel">Share</span>
+                </button>
+                <button type="button" class="creator-copy-btn" id="s6CopyBtn" aria-label="Copy link">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            <article class="keepsake-card stagger" style="--i:1">
-              <div class="keepsake-card__top-bar" aria-hidden="true"></div>
+            <!-- 4 Staggered Warm Liquid-Glass Cards Rendered Dynamically -->
+            <div class="card-deck" id="cardDeck" aria-label="Warm keepsake cards"></div>
 
-              <div class="keepsake-header">
-                <span class="keepsake-from" id="revealFrom">FROM ARYAN, WITH CARE</span>
-                <span class="keepsake-spark" aria-hidden="true">✦</span>
-              </div>
-
-              <div class="keepsake-body" id="revealBody"></div>
-
-              <div class="keepsake-signature">
-                <span class="signature-label">Always in your corner,</span>
-                <span class="signature-name" id="revealSignoffName">Aryan</span>
-              </div>
-
-              <div class="keepsake-divider"></div>
-
+            <!-- Quiet Affirmations + Save Keepsake PNG Export -->
+            <div class="deck-footer-actions stagger" style="--i:5">
               <div class="affirmation-row">
-                <button type="button" class="affirmation-pill" data-react="Held gently in mind 🤍">You're not alone</button>
+                <button type="button" class="affirmation-pill" data-react="Held gently in mind 🤍">Felt this</button>
                 <button type="button" class="affirmation-pill" data-react="No rush at all 🌿">Take your time</button>
+              </div>
+
+              <div class="deck-primary-buttons">
                 <button type="button" class="keepsake-save-btn" id="saveKeepsakeBtn">
                   Save Keepsake <span aria-hidden="true">↓</span>
                 </button>
+
+                <button type="button" class="keepsake-share-btn is-hidden" id="s6BottomShareBtn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                    <polyline points="16 6 12 2 8 6"/>
+                    <line x1="12" y1="2" x2="12" y2="15"/>
+                  </svg>
+                  <span id="s6BottomShareLabel">Share with Maya</span>
+                </button>
               </div>
-            </article>
-          </div>
 
-          <!-- Pinned Bottom Minimalist Chat Bar -->
-          <form class="composer-bar stagger" style="--i:2" id="revealChatForm">
-            <input
-              type="text"
-              id="revealChatInput"
-              class="composer-bar__input"
-              placeholder="Whatever's on your mind..."
-              autocomplete="off"
-            />
-            <button type="submit" class="composer-bar__send" aria-label="Send message">→</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 6B: MINIMALIST WARM AI COMPANION ==================== -->
-      <section class="screen" id="screen-6b" data-step="5">
-        <div class="chat-layout">
-          <!-- Floating Translucent Header -->
-          <div class="companion-header stagger" style="--i:0">
-            <button type="button" class="back-pill" id="backToMessageBtn">‹ Back</button>
-
-            <div class="companion-identity">
-              <span class="companion-orb" aria-hidden="true"></span>
-              <span class="companion-name">Thaw Companion</span>
+              <button type="button" class="send-own-link" id="sendOwnBtn">
+                Send warmth to someone else →
+              </button>
             </div>
-
-            <span class="header-spacer" aria-hidden="true"></span>
           </div>
-
-          <!-- Discreet Crisis Helpline Banner (Hidden unless severe distress words typed) -->
-          <aside class="crisis-banner is-hidden" id="crisisBanner" role="alert">
-            <div class="crisis-banner__text">
-              <strong>You don't have to carry this alone.</strong>
-              Free 24/7 confidential support: <strong>Tele-MANAS (India): 14416</strong> · <strong>988 (US/CA)</strong> ·
-              <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">findahelpline.com</a>
-            </div>
-            <button type="button" class="crisis-banner__close" id="closeCrisisBtn" aria-label="Dismiss">✕</button>
-          </aside>
-
-          <!-- Airy Cream-and-Peach Glass Stream -->
-          <div class="chat-thread" id="chatThread" aria-live="polite"></div>
-
-          <!-- 3 Short 1-Tap Starter Pills -->
-          <div class="chat-chips" id="chatChips"></div>
-
-          <!-- Sleek Pinned Glass Input Dock -->
-          <form class="composer-bar" id="chatPageForm">
-            <input
-              type="text"
-              id="chatPageInput"
-              class="composer-bar__input"
-              placeholder="Share what's on your mind..."
-              autocomplete="off"
-            />
-            <button type="submit" class="composer-bar__send" aria-label="Send message">→</button>
-          </form>
         </div>
       </section>
     </main>
